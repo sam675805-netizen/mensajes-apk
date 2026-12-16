@@ -1,5 +1,5 @@
 {
-  "ver": 12,
-  "nota": "Mensajes 12: la app revisa sola si hay version nueva y la descarga e instala desde adentro, sin navegador.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v12-apk/Mensajes-12.apk"
+  "ver": 13,
+  "nota": "Mensajes 13: el aviso de version nueva solo aparece cuando hay una de verdad; si ya estas al dia no se muestra nada.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v13-apk/Mensajes-13.apk"
 }
