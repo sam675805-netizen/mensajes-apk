@@ -1,5 +1,5 @@
 {
-  "ver": 15,
-  "nota": "Mensajes 15: grupos. Se crea el grupo desde el menu de la lista, la llave se reparte cifrada a cada miembro, los mensajes van cifrados con la llave del grupo y hay boton para rotarla.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v15-apk/Mensajes-15.apk"
+  "ver": 16,
+  "nota": "Mensajes 16: grupos y estados. Se crea el grupo desde el menu, la llave se reparte cifrada y se puede rotar. Novedades muestra los estados de 24 horas. La app ya no deja tomar capturas de pantalla.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v16-apk/Mensajes-16.apk"
 }
