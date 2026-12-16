@@ -1,5 +1,5 @@
 {
-  "ver": 13,
-  "nota": "Mensajes 13: el aviso de version nueva solo aparece cuando hay una de verdad; si ya estas al dia no se muestra nada.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v13-apk/Mensajes-13.apk"
+  "ver": 14,
+  "nota": "Mensajes 14: el escaner de QR tiene boton Elegir imagen, para leer un QR guardado en el telefono con el mismo lector de la camara.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v14-apk/Mensajes-14.apk"
 }
