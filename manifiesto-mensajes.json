@@ -1,5 +1,5 @@
 {
-  "ver": 16,
-  "nota": "Mensajes 16: grupos y estados. Se crea el grupo desde el menu, la llave se reparte cifrada y se puede rotar. Novedades muestra los estados de 24 horas. La app ya no deja tomar capturas de pantalla.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v16-apk/Mensajes-16.apk"
+  "ver": 17,
+  "nota": "Mensajes 17: se puede compartir el codigo QR como texto desde la pantalla Mi codigo QR, asi no hace falta sacar capturas. Ademas trae grupos, estados de 24 horas y el bloqueo de capturas de pantalla.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v17-apk/Mensajes-17.apk"
 }
