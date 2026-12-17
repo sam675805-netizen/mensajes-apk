@@ -1,5 +1,5 @@
 {
-  "ver": 48,
-  "nota": "Base 44. Suscripción adicional al comodín mensajes-sam-v1/# para diagnosticar la recepción; un renglón de QoS concedido por tema.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v48-apk/Mensajes-48.apk"
+  "ver": 50,
+  "nota": "Arreglo de recepción: la suscripción ya no se hace dentro del hilo de callback de MQTT, y la espera del SUBACK tiene límite de 10 s. Contador de paquetes en la primera línea del registro.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v50-apk/Mensajes-50.apk"
 }
