@@ -1,5 +1,5 @@
 {
-  "ver": 57,
-  "nota": "Abrir la app con la conexión viva ya no vuelve a suscribir ni escribe en el registro; el registro queda solo con lo que importa.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v57-apk/Mensajes-57.apk"
+  "ver": 56,
+  "nota": "Al abrir un chat con mensajes sin leer se queda en el primero sin leer, como WhatsApp; sin pendientes baja al último.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v56-apk/Mensajes-56.apk"
 }
