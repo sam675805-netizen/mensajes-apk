@@ -1,5 +1,5 @@
 {
-  "ver": 41,
-  "nota": "Registro en vivo: anota cada mensaje que sale y si el servidor lo confirma, cada mensaje que llega y si se descarta, y el tema completo al suscribirse.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v41-apk/Mensajes-41.apk"
+  "ver": 42,
+  "nota": "Arregla el envío de la 41: el servidor vuelve a confirmar cada mensaje.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v42-apk/Mensajes-42.apk"
 }
