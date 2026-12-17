@@ -1,5 +1,5 @@
 {
-  "ver": 25,
-  "nota": "El registro ahora apunta cada mensaje enviado y recibido.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v25-apk/Mensajes-25.apk"
+  "ver": 26,
+  "nota": "El mensaje espera a que el otro esté en línea, y el registro dice si la suscripción fue aceptada.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v26-apk/Mensajes-26.apk"
 }
