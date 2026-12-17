@@ -1,5 +1,5 @@
 {
-  "ver": 47,
-  "nota": "Vuelta a la base 44, con la reconexión y los reintentos intactos. Solo se agregó registro sincrónico y una línea de entrada en cada pieza del arranque.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v47-apk/Mensajes-47.apk"
+  "ver": 48,
+  "nota": "Base 44. Suscripción adicional al comodín mensajes-sam-v1/# para diagnosticar la recepción; un renglón de QoS concedido por tema.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v48-apk/Mensajes-48.apk"
 }
