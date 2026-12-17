@@ -1,5 +1,5 @@
 {
-  "ver": 42,
-  "nota": "Arregla el envío de la 41: el servidor vuelve a confirmar cada mensaje.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v42-apk/Mensajes-42.apk"
+  "ver": 44,
+  "nota": "Registro completo: QoS concedido por tema y rechazo marcado, errores de suscripción visibles, prueba de ida y vuelta con veredicto, y refresco en vivo del registro.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v44-apk/Mensajes-44.apk"
 }
