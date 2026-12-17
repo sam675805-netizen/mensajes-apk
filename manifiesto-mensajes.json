@@ -1,5 +1,5 @@
 {
-  "ver": 58,
-  "nota": "Permisos de biometría declarados: la app ya puede ver la huella del teléfono. Nada más cambió; el código y los recursos son idénticos a la 56.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v58-apk/Mensajes-58.apk"
+  "ver": 59,
+  "nota": "Huella arreglada: el cifrado ahora se pasa al diálogo de biometría.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v59-apk/Mensajes-59.apk"
 }
