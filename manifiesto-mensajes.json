@@ -1,5 +1,5 @@
 {
-  "ver": 37,
-  "nota": "Corrige el cuelgue de la 36. Misma base, ya sin el bloqueo, con los tres renglones que dicen si los mensajes llegan.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v37-apk/Mensajes-37.apk"
+  "ver": 39,
+  "nota": "Comparte el código como imagen, deja hacer captura del QR y permite pegar el código para enlazar.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v39-apk/Mensajes-39.apk"
 }
