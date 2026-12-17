@@ -1,5 +1,5 @@
 {
-  "ver": 39,
-  "nota": "Comparte el código como imagen, deja hacer captura del QR y permite pegar el código para enlazar.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v39-apk/Mensajes-39.apk"
+  "ver": 40,
+  "nota": "El registro ahora escribe el nombre completo del tema al que se suscribe, y avisa si se cae la conexión.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v40-apk/Mensajes-40.apk"
 }
