@@ -1,5 +1,5 @@
 {
-  "ver": 59,
-  "nota": "Huella arreglada: el cifrado ahora se pasa al diálogo de biometría.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v59-apk/Mensajes-59.apk"
+  "ver": 60,
+  "nota": "Vuelta a la base estable 47 con la huella completa: permiso, cifrado y candado al reabrir.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v60-apk/Mensajes-60.apk"
 }
