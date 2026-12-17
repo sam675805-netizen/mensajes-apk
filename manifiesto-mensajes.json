@@ -1,5 +1,5 @@
 {
-  "ver": 60,
-  "nota": "Vuelta a la base estable 47 con la huella completa: permiso, cifrado y candado al reabrir.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v60-apk/Mensajes-60.apk"
+  "ver": 61,
+  "nota": "Base 47 con la huella: permisos y cifrado. Sin candado al reabrir.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v61-apk/Mensajes-61.apk"
 }
