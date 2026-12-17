@@ -1,5 +1,5 @@
 {
-  "ver": 52,
-  "nota": "Recepción arreglada y sin bloqueos: registro escrito por un hilo aparte, cola de salida de a 3 por vuelta, mensaje marcado como enviado al confirmar el broker, y la conversación se repinta sin borrar lo que escribes.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v52-apk/Mensajes-52.apk"
+  "ver": 53,
+  "nota": "Capturas de pantalla permitidas (un interruptor de una línea para volver a bloquearlas) y el registro guarda 300 líneas en vez de 20.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v53-apk/Mensajes-53.apk"
 }
