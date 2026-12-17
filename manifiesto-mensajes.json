@@ -1,5 +1,5 @@
 {
-  "ver": 53,
-  "nota": "Capturas de pantalla permitidas (un interruptor de una línea para volver a bloquearlas) y el registro guarda 300 líneas en vez de 20.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v53-apk/Mensajes-53.apk"
+  "ver": 54,
+  "nota": "Un mensaje propio ya no puede guardarse como recibido: el eco se descarta por remitente antes de mirar si el id existe.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v54-apk/Mensajes-54.apk"
 }
