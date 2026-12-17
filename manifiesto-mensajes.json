@@ -1,5 +1,5 @@
 {
-  "ver": 61,
-  "nota": "Base 47 con la huella: permisos y cifrado. Sin candado al reabrir.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v61-apk/Mensajes-61.apk"
+  "ver": 59,
+  "nota": "Huella arreglada: el cifrado ahora se pasa al diálogo de biometría.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v59-apk/Mensajes-59.apk"
 }
