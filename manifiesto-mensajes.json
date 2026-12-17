@@ -1,5 +1,5 @@
 {
-  "ver": 31,
-  "nota": "Sin compuerta de presencia: los mensajes salen siempre y la cola reintenta sola. Se cortó el bucle que pedía arrancar el servicio una y otra vez.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v31-apk/Mensajes-31.apk"
+  "ver": 32,
+  "nota": "El envío ya no se calla: si un mensaje no sale, el registro dice por qué. La cola avisa que está viva y reintenta sola. El broker ahora confirma cada mensaje (flecha gris) y la palomita sigue siendo que el otro lo recibió.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v32-apk/Mensajes-32.apk"
 }
