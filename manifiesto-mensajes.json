@@ -1,5 +1,5 @@
 {
-  "ver": 30,
-  "nota": "La conexión ya vuelve sola: se cierra la anterior antes de abrir otra, identificador fijo por aparato, vigilante que la levanta cada 20 segundos si se cae, y registro de recepción con el sobre y el texto descifrado para que puedas comprobarlo tú.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v30-apk/Mensajes-30.apk"
+  "ver": 31,
+  "nota": "Sin compuerta de presencia: los mensajes salen siempre y la cola reintenta sola. Se cortó el bucle que pedía arrancar el servicio una y otra vez.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v31-apk/Mensajes-31.apk"
 }
