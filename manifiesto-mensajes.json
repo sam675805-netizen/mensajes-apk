@@ -1,5 +1,5 @@
 {
-  "ver": 44,
-  "nota": "Registro completo: QoS concedido por tema y rechazo marcado, errores de suscripción visibles, prueba de ida y vuelta con veredicto, y refresco en vivo del registro.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v44-apk/Mensajes-44.apk"
+  "ver": 45,
+  "nota": "Instrumento de diagnóstico: contador de paquetes recibidos, latido cada 30 s, paquete crudo en registro y Log, suscripción con plazo de 10 s, arranque por piezas y veredicto de ida y vuelta.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v45-apk/Mensajes-45.apk"
 }
