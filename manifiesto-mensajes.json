@@ -1,5 +1,5 @@
 {
-  "ver": 33,
-  "nota": "Volvemos a la versión que funcionaba, tal cual, para partir de ahí. Trae menos cosas que la 32: no tiene la pantalla del registro de conexión ni el envío de archivos.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v33-apk/Mensajes-33.apk"
+  "ver": 34,
+  "nota": "La versión que sí conectaba, tal cual como estaba: trae el renglón Conexión y la pantalla de registro. Volvemos a ella para partir de ahí.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v34-apk/Mensajes-34.apk"
 }
