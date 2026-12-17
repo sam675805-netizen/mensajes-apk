@@ -1,5 +1,5 @@
 {
-  "ver": 50,
-  "nota": "Arreglo de recepción: la suscripción ya no se hace dentro del hilo de callback de MQTT, y la espera del SUBACK tiene límite de 10 s. Contador de paquetes en la primera línea del registro.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v50-apk/Mensajes-50.apk"
+  "ver": 52,
+  "nota": "Recepción arreglada y sin bloqueos: registro escrito por un hilo aparte, cola de salida de a 3 por vuelta, mensaje marcado como enviado al confirmar el broker, y la conversación se repinta sin borrar lo que escribes.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v52-apk/Mensajes-52.apk"
 }
