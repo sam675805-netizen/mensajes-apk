@@ -1,5 +1,5 @@
 {
-  "ver": 35,
-  "nota": "Volvemos a la versión que sí funcionaba, tal cual. Trae Conexión y el registro de conexión.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v35-apk/Mensajes-35.apk"
+  "ver": 36,
+  "nota": "La versión que funcionaba, más tres renglones para ver si los mensajes llegan al teléfono. Nada más cambia.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v36-apk/Mensajes-36.apk"
 }
