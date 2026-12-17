@@ -1,5 +1,5 @@
 {
-  "ver": 54,
-  "nota": "Un mensaje propio ya no puede guardarse como recibido: el eco se descarta por remitente antes de mirar si el id existe.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v54-apk/Mensajes-54.apk"
+  "ver": 55,
+  "nota": "La conversación baja sola al último mensaje al abrirla y al entrar uno nuevo, y el botón flotante es semitransparente y se puede arrastrar a cualquier esquina.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v55-apk/Mensajes-55.apk"
 }
