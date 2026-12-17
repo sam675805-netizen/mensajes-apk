@@ -1,5 +1,5 @@
 {
-  "ver": 32,
-  "nota": "El envío ya no se calla: si un mensaje no sale, el registro dice por qué. La cola avisa que está viva y reintenta sola. El broker ahora confirma cada mensaje (flecha gris) y la palomita sigue siendo que el otro lo recibió.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v32-apk/Mensajes-32.apk"
+  "ver": 33,
+  "nota": "Volvemos a la versión que funcionaba, tal cual, para partir de ahí. Trae menos cosas que la 32: no tiene la pantalla del registro de conexión ni el envío de archivos.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v33-apk/Mensajes-33.apk"
 }
