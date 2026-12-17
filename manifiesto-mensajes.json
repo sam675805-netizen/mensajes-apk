@@ -1,5 +1,5 @@
 {
-  "ver": 36,
-  "nota": "La versión que funcionaba, más tres renglones para ver si los mensajes llegan al teléfono. Nada más cambia.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v36-apk/Mensajes-36.apk"
+  "ver": 37,
+  "nota": "Corrige el cuelgue de la 36. Misma base, ya sin el bloqueo, con los tres renglones que dicen si los mensajes llegan.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v37-apk/Mensajes-37.apk"
 }
