@@ -1,5 +1,5 @@
 {
-  "ver": 46,
-  "nota": "Diagnóstico con registro sincrónico: cada línea queda en disco antes de seguir, y línea de entrada en cada pieza del arranque para que ninguna muerte sea invisible.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v46-apk/Mensajes-46.apk"
+  "ver": 47,
+  "nota": "Vuelta a la base 44, con la reconexión y los reintentos intactos. Solo se agregó registro sincrónico y una línea de entrada en cada pieza del arranque.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v47-apk/Mensajes-47.apk"
 }
