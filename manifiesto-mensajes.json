@@ -1,5 +1,5 @@
 {
-  "ver": 56,
-  "nota": "Al abrir un chat con mensajes sin leer se queda en el primero sin leer, como WhatsApp; sin pendientes baja al último.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v56-apk/Mensajes-56.apk"
+  "ver": 58,
+  "nota": "Permisos de biometría declarados: la app ya puede ver la huella del teléfono. Nada más cambió; el código y los recursos son idénticos a la 56.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v58-apk/Mensajes-58.apk"
 }
