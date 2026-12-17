@@ -1,5 +1,5 @@
 {
-  "ver": 45,
-  "nota": "Instrumento de diagnóstico: contador de paquetes recibidos, latido cada 30 s, paquete crudo en registro y Log, suscripción con plazo de 10 s, arranque por piezas y veredicto de ida y vuelta.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v45-apk/Mensajes-45.apk"
+  "ver": 46,
+  "nota": "Diagnóstico con registro sincrónico: cada línea queda en disco antes de seguir, y línea de entrada en cada pieza del arranque para que ninguna muerte sea invisible.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v46-apk/Mensajes-46.apk"
 }
