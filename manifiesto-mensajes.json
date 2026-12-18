@@ -1,7 +1,7 @@
 {
-  "ver": 10144,
-  "nota": "Mensajes 10144. Trae el arreglo del actualizador y el bloqueo con huella. Solo arm64.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10144-apk/Mensajes.apk",
-  "sha256": "a6df12163eeaef7f246d3df0fe1da399b7afafa020f6d126a947c9dea51dbc3a",
-  "bytes": 25135037
+  "ver": 10146,
+  "nota": "Mensajes 10146. Actualizacion de prueba: descarga del APK y aviso en la barra.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10146-apk/Mensajes.apk",
+  "sha256": "83df97e44f13db3b0df4d3c3c4169edc7e5ad10062fd60d1c9be358c8b8c663c",
+  "bytes": 25147325
 }
