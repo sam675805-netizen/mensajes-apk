@@ -1,0 +1,42 @@
+name: publicar-10138-apk
+on:
+  push:
+    paths:
+      - 'rel10138/part-03'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unir partes y comprobar sha256
+        run: |
+          cat rel10138/part-00 rel10138/part-01 rel10138/part-02 rel10138/part-03 > Mensajes.apk
+          echo "31a3b2945de6013b52f5897a8f78ce236dbc8cc6024d2ffe73344c4694bc5cd9  Mensajes.apk" | sha256sum -c -
+          sha256sum Mensajes.apk | awk '{print $1}' > sha.txt
+          stat -c %s Mensajes.apk > bytes.txt
+          cat sha.txt bytes.txt
+      - name: Comprobar que no hay nada de pruebas dentro
+        run: |
+          unzip -l Mensajes.apk | grep -i -E 'prueba|test-data|sembrado' && { echo "ABORTADO: el APK trae archivos de pruebas"; exit 1; } || echo "sin archivos de pruebas en el nombre"
+      - name: Escribir el manifiesto con el sha256 real
+        run: |
+          SHA=$(cat sha.txt)
+          BYTES=$(cat bytes.txt)
+          printf '{\n  "ver": 10138,\n  "nota": "Mensajes 10138. Build limpio, sin chat sembrado ni datos de prueba.",\n  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10138-apk/Mensajes.apk",\n  "sha256": "%s",\n  "bytes": %s\n}\n' "$SHA" "$BYTES" > manifiesto-mensajes.json
+          cat manifiesto-mensajes.json
+      - name: Publicar el release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v10138-apk Mensajes.apk manifiesto-mensajes.json --title "Mensajes 10138" --notes "Build limpio de Mensajes 10138: sin chat sembrado y sin datos de prueba. Es el que instala una persona de verdad. sha256 31a3b2945de6013b52f5897a8f78ce236dbc8cc6024d2ffe73344c4694bc5cd9"
+      - name: Guardar el manifiesto en main y limpiar
+        run: |
+          git rm -r -f rel10138 .github/workflows/publicar-10138-apk.yml
+          rm -f Mensajes.apk sha.txt bytes.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add manifiesto-mensajes.json
+          git commit -m "manifiesto: ver 10138"
+          git push
