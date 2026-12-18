@@ -1,0 +1,36 @@
+name: aviso-prueba
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version que se anuncia"
+        required: true
+      nota:
+        description: "Texto del aviso"
+        required: false
+        default: "Aviso de prueba"
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/955294657772/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: firebase-adminsdk-fbsvc@mensajes-e17cf.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Avisar por push
+        env:
+          FCM_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -o pipefail
+          SALIDA=$(node tools/aviso-push.mjs "${{ inputs.version }}" "${{ inputs.nota }}" "" 2>&1) || true
+          echo "SALIDA: $SALIDA"
+          { echo "## Resultado del aviso"; echo '```'; echo "$SALIDA"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
