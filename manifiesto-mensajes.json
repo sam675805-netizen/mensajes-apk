@@ -1,7 +1,7 @@
 {
-  "ver": 10143,
-  "nota": "Mensajes 10143. Arregla el actualizador: se instala a mano una vez y de ahi en adelante se actualiza solo.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10143-apk/Mensajes.apk",
-  "sha256": "609439f8ac52b2ad3942f009da391108bb65638a328b5ef4be8fb329c23d2507",
-  "bytes": 51669225
+  "ver": 10144,
+  "nota": "Mensajes 10144. Trae el arreglo del actualizador y el bloqueo con huella. Solo arm64.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10144-apk/Mensajes.apk",
+  "sha256": "a6df12163eeaef7f246d3df0fe1da399b7afafa020f6d126a947c9dea51dbc3a",
+  "bytes": 25135037
 }
