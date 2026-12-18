@@ -1,8 +1,8 @@
 {
-  "ver": 10163,
-  "versionCode": 10163,
-  "nota": "Mensajes 10163. Reconexion sola y arranque tras actualizar",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10163-apk/Mensajes.apk",
-  "sha256": "006df6876bf0b91f1fe67810a00c98b795f3969f2ebe428cf61a6bee484a1309",
-  "bytes": 27194484
+  "ver": 10180,
+  "versionCode": 10180,
+  "nota": "Mensajes 10180. Version nueva",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10180-apk/Mensajes.apk",
+  "sha256": "6529027c54d0865a1518f230bb1197cc7102ff1a72637ca41eaf6e19cdf7ce66",
+  "bytes": 27214964
 }
