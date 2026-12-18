@@ -1,8 +1,8 @@
 {
-  "ver": 10160,
-  "versionCode": 10160,
-  "nota": "Mensajes 10160. Pantalla de bateria y arreglos de los chats.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10160-apk/Mensajes.apk",
-  "sha256": "ca2a6d9636eae833d3085444fe07aea656bd73fff4cd10b791f01a43999a72e7",
-  "bytes": 27186292
+  "ver": 10162,
+  "versionCode": 10162,
+  "nota": "Mensajes 10162. El aviso de version descarga sin abrir la app",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10162-apk/Mensajes.apk",
+  "sha256": "fb0d0c623af5bc9758985e1d78462b9f8dcfeb32814e2541d0ea23b1de2fb602",
+  "bytes": 27190388
 }
