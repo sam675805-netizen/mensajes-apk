@@ -1,5 +1,7 @@
 {
-  "ver": 10107,
-  "nota": "Actualizador recuperado y autorización mediante código. Falta probar la franja, la descarga y la instalación en un teléfono; Sam las probará cuando instale esta versión.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10107-apk/Mensajes.apk"
+  "ver": 10130,
+  "nota": "Mensajes 10130. Barra de cinco con Novedades, Estados funcionando, probar el microfono, busqueda en notas de voz, stickers y aviso al crear grupo.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10130-apk/Mensajes.apk",
+  "sha256": "bc849d87164c12d9002a765a850d1aafcd2ef9d43722d0058d068407b7539b6e",
+  "bytes": 51652841
 }
