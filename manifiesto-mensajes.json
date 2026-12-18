@@ -1,7 +1,7 @@
 {
-  "ver": 10138,
-  "nota": "Mensajes 10138. Build limpio, sin chat sembrado ni datos de prueba.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10138-apk/Mensajes.apk",
-  "sha256": "31a3b2945de6013b52f5897a8f78ce236dbc8cc6024d2ffe73344c4694bc5cd9",
-  "bytes": 51665129
+  "ver": 10143,
+  "nota": "Mensajes 10143. Arregla el actualizador: se instala a mano una vez y de ahi en adelante se actualiza solo.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10143-apk/Mensajes.apk",
+  "sha256": "609439f8ac52b2ad3942f009da391108bb65638a328b5ef4be8fb329c23d2507",
+  "bytes": 51669225
 }
