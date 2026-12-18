@@ -1,7 +1,7 @@
 {
-  "ver": 10130,
-  "nota": "Mensajes 10130. Barra de cinco con Novedades, Estados funcionando, probar el microfono, busqueda en notas de voz, stickers y aviso al crear grupo.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10130-apk/Mensajes.apk",
-  "sha256": "bc849d87164c12d9002a765a850d1aafcd2ef9d43722d0058d068407b7539b6e",
-  "bytes": 51652841
+  "ver": 10138,
+  "nota": "Mensajes 10138. Build limpio, sin chat sembrado ni datos de prueba.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10138-apk/Mensajes.apk",
+  "sha256": "31a3b2945de6013b52f5897a8f78ce236dbc8cc6024d2ffe73344c4694bc5cd9",
+  "bytes": 51665129
 }
