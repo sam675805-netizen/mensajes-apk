@@ -1,5 +1,5 @@
 {
-  "ver": 10081,
-  "nota": "Actualizacion de la app",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10081-apk/Mensajes.apk"
+  "ver": 10107,
+  "nota": "Actualizador recuperado y autorización mediante código. Falta probar la franja, la descarga y la instalación en un teléfono; Sam las probará cuando instale esta versión.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10107-apk/Mensajes.apk"
 }
