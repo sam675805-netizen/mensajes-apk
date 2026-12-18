@@ -1,0 +1,48 @@
+name: publicar-release-10158
+on:
+  push:
+    paths:
+      - 'tmp158/part-01'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unir, verificar y crear el release con sus assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cat tmp158/part-00 tmp158/part-01 > /tmp/Mensajes.apk
+          echo "d430900879dad4024f55596c989020530a578e1dfefa71dc0f11975e5db6284f  /tmp/Mensajes.apk" | sha256sum -c -
+          stat -c %s /tmp/Mensajes.apk
+          printf '%s\n' '{' '  "ver": 10158,' '  "nota": "Mensajes 10158. Arregla el cierre al abrir.",' '  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10158-apk/Mensajes.apk",' '  "sha256": "d430900879dad4024f55596c989020530a578e1dfefa71dc0f11975e5db6284f",' '  "bytes": 27186292' '}' > /tmp/manifiesto-mensajes.json
+          cp /tmp/Mensajes.apk ./Mensajes.apk
+          cp /tmp/manifiesto-mensajes.json ./manifiesto-mensajes.json
+          gh release create v10158-apk --title "Mensajes 10158" --notes "Mensajes 10158. Arregla el cierre al abrir. Solo arm64." --latest=false Mensajes.apk manifiesto-mensajes.json
+          echo "--- assets subidos:"
+          gh release view v10158-apk --json assets | jq -r '.assets[].name'
+      - name: Verificar, dejar solo esta vigente y limpiar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          NOMBRES=$(gh release view v10158-apk --json assets | jq -r '.assets[].name' | sort | tr '\n' ' ')
+          echo "assets: $NOMBRES"
+          case "$NOMBRES" in
+            *Mensajes.apk*manifiesto-mensajes.json*|*manifiesto-mensajes.json*Mensajes.apk*) echo "los dos assets estan" ;;
+            *) echo "faltan assets"; exit 1 ;;
+          esac
+          gh release edit v10158-apk --latest
+          gh release delete v10152-apk --yes
+          gh release list --limit 5
+          rm -f Mensajes.apk
+          git rm -r -f tmp158
+          git rm -f .github/workflows/publicar-release-10158.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add manifiesto-mensajes.json
+          git commit -m "manifiesto: ver 10158"
+          git push
