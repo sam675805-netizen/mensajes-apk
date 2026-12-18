@@ -1,0 +1,118 @@
+name: Publicar APK
+
+# Publica un APK en este repositorio sin tener que subirlo a mano.
+# El APK se sube en partes a cualquier lugar publico (Drive con enlace abierto),
+# se pasan las ligas en orden, y este robot las descarga, las une y publica.
+# Tambien deja el manifiesto actualizado, que es lo que lee la app para actualizarse.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Numero de version (ej. 74). El tag sera v<version>-apk"
+        required: true
+      urls:
+        description: "Ligas publicas de descarga, en orden, separadas por espacio. Una sola si el APK cabe completo."
+        required: true
+      nota:
+        description: "Nota corta para el manifiesto y el release"
+        required: false
+        default: "Actualizacion de la app"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar gdown para las ligas de Drive
+        run: pip install "gdown==4.7.3"
+
+      - name: Descargar las partes y unirlas
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/apk
+          i=0
+          for u in ${{ inputs.urls }}; do
+            i=$((i+1))
+            echo "Parte $i: $u"
+            case "$u" in
+              *drive.google.com*|*docs.google.com*)
+                gdown --fuzzy -O "/tmp/apk/parte$i" "$u"
+                ;;
+              *)
+                curl -fL --retry 3 --retry-delay 5 -o "/tmp/apk/parte$i" "$u"
+                ;;
+            esac
+            ls -l "/tmp/apk/parte$i"
+          done
+          cat $(ls /tmp/apk/parte* | sort -V) > /tmp/Mensajes.apk
+          echo "--- tamano final ---"
+          ls -l /tmp/Mensajes.apk
+          echo "--- sha256 ---"
+          sha256sum /tmp/Mensajes.apk
+          test -s /tmp/Mensajes.apk
+
+      - name: Comprobar que es un APK
+        run: |
+          set -euo pipefail
+          head -c 2 /tmp/Mensajes.apk | xxd | head -1
+          unzip -l /tmp/Mensajes.apk | head -20
+          unzip -l /tmp/Mensajes.apk | grep -q "AndroidManifest.xml"
+
+      - name: Publicar el release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          V="${{ inputs.version }}"
+          TAG="v${V}-apk"
+          cp /tmp/Mensajes.apk "/tmp/Mensajes-${V}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "/tmp/Mensajes-${V}.apk" /tmp/Mensajes.apk --clobber
+          else
+            gh release create "$TAG" "/tmp/Mensajes-${V}.apk" /tmp/Mensajes.apk \
+              --title "Mensajes ${V}" --notes "${{ inputs.nota }}"
+          fi
+
+      - name: Actualizar el manifiesto
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          V="${{ inputs.version }}"
+          NOTA="${{ inputs.nota }}"
+          printf '{\n  "ver": %s,\n  "nota": "%s",\n  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v%s-apk/Mensajes.apk"\n}\n' "$V" "$NOTA" "$V" > manifiesto-mensajes.json
+          cat manifiesto-mensajes.json
+          git config user.name "instinct-bot"
+          git config user.email "instinct-bot@users.noreply.github.com"
+          git add manifiesto-mensajes.json
+          git commit -m "manifiesto: ver ${V}" || echo "sin cambios en el manifiesto"
+          git push
+
+      - name: Pedir el token de Google (identidad federada)
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/955294657772/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: firebase-adminsdk-fbsvc@mensajes-e17cf.iam.gserviceaccount.com
+          token_format: access_token
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Avisar por push que hay version nueva
+        env:
+          FCM_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -o pipefail
+          V="${{ inputs.version }}"
+          NOTA="${{ inputs.nota }}"
+          SHA=$(sha256sum /tmp/Mensajes.apk | cut -d' ' -f1)
+          node tools/aviso-push.mjs "$V" "$NOTA" "$SHA"
