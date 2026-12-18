@@ -1,7 +1,7 @@
 {
-  "ver": 10152,
-  "nota": "Mensajes 10152. Push con la suscripcion al tema y boton de bateria.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10152-apk/Mensajes.apk",
-  "sha256": "4b8474a0032c937fc1b64f3243b11a45314699a5f2fad00d62feeb9daaea348d",
-  "bytes": 26698868
+  "ver": 10158,
+  "nota": "Mensajes 10158. Arregla el cierre al abrir.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10158-apk/Mensajes.apk",
+  "sha256": "d430900879dad4024f55596c989020530a578e1dfefa71dc0f11975e5db6284f",
+  "bytes": 27186292
 }
