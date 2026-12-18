@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tienda</title>
+<style>
+  :root{
+    --fondo:#000000; --barra:#121212; --linea:#1f1f1f;
+    --texto:#f5f5f5; --gris:#9a9a9a; --acento:#78a9ff;
+    /* Superficies de DISENO 9: surface-container y outline-variant. */
+    --superficie:#171717; --contorno:#232323;
+    /* Ancho de tarjeta: 158 en telefono, 228 en pantalla grande (DISENO 9). */
+    --tarjeta:158px; --tope:960px;
+  }
+  /* Cuatro columnas desde 900 (decidido por Sam). La tarjeta es 228 cuando cabe y
+     se encoge lo justo cuando no: a 900 la caja util es 868 y cuatro de 228 con sus
+     calles son 948, asi que ahi cada tarjeta mide 208. Desde 980 ya son 228. */
+  @media (min-width:900px){ :root{ --tarjeta:min(228px, calc((100vw - 32px - 36px) / 4)) } }
+  /* Tema claro: los mismos roles, otros valores. Se activa con la clase "claro" en
+     <html>, que pone la app segun el ajuste de Tema. Nada de filtros ni invertir. */
+  html.claro{
+    --fondo:#ffffff; --barra:#f2f4f7; --linea:#d6dae0;
+    --texto:#1a1c1e; --gris:#5a6068; --acento:#1b5fd9;
+    --superficie:#f7f8fa; --contorno:#d6dae0;
+  }
+  html.claro .foto,html.claro .mini{background:#f2f4f7}
+  html.claro .enCarrito{background:#e8ebf0;color:#1a1c1e}
+  html.claro .enCarrito.botonAgotado{background:#eef0f3;color:#8a9099}
+  html.claro .paso{background:#e8ebf0}
+  html.claro .sello{background:#e3e6ea;color:#1a1c1e}
+  html.claro .velo{background:rgba(255,255,255,.55)}
+  html.claro .pie button{color:#ffffff}
+  html.claro .vacio .icono{color:#b6bcc4}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--fondo);color:var(--texto);
+    font-family:system-ui,-apple-system,"Roboto",sans-serif;height:100%}
+  body{display:flex;flex-direction:column;height:100%}
+
+  header{background:var(--barra);padding:8px;display:flex;align-items:center;gap:8px;min-height:56px}
+  header .atras{width:44px;height:44px;display:grid;place-items:center;font-size:26px;color:var(--texto)}
+  header .titulos{flex:1;min-width:0}
+  header h1{font-size:16px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub{font-size:12px;color:var(--gris);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .bajar{width:40px;height:40px;display:grid;place-items:center;font-size:22px;color:var(--gris);flex:0 0 40px}
+  header .carrito{font-size:12px;color:var(--gris);padding:8px 10px;flex:0 0 auto;white-space:nowrap}
+  header .carrito.con{color:var(--acento)}
+  header .cliente{font-size:12px;color:var(--acento);padding:8px 10px;flex:0 0 auto;white-space:nowrap}
+  /* En telefono angosto el nombre necesita el espacio: los controles se aprietan
+     antes que el titulo, porque el titulo es lo que se lee. */
+  @media (max-width:400px){
+    header{padding:8px 6px;gap:4px}
+    header .atras{width:36px}
+    header .bajar{width:32px;flex:0 0 32px}
+    header .cliente,header .carrito{padding:8px 4px;font-size:11px}
+  }
+
+  .franja{background:var(--barra);color:var(--texto);font-size:12px;padding:10px 16px;
+    display:flex;justify-content:space-between;align-items:center}
+  .franja a{color:var(--acento);text-decoration:none}
+
+  /* El tope es la caja de CONTENIDO: 960 utiles. El relleno de 16 por lado va fuera
+     del tope (de ahi el +32), porque si se resta dentro, las cuatro tarjetas de 228
+     con sus calles (948) no caben en 928 y la rejilla se sale 20 dp. */
+  main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 24px;
+    width:100%;max-width:calc(var(--tope) + 32px);margin:0 auto}
+  /* El carrito se queda en 640 centrado (DISENO 9), igual que su pie. */
+  body.modoCarrito main,body.modoCarrito .pie,body.modoCarrito .barraCarrito{max-width:640px;margin-left:auto;margin-right:auto;width:100%}
+  h2{font-size:15px;margin:8px 0 4px}
+  .tituloBloque{display:flex;justify-content:space-between;align-items:baseline}
+  .tituloBloque .cuenta{font-size:12px;color:var(--gris);font-weight:400}
+  .nota{color:var(--gris);font-size:13px;margin:0 0 12px}
+
+  .rejilla{display:grid;grid-template-columns:repeat(2,var(--tarjeta));column-gap:12px;row-gap:16px;align-items:stretch}
+  /* Tres columnas desde 600, no desde 640: la seccion 9 lo pide asi, y a 620 con el
+     corte viejo se quedaban 276 dp vacios donde cabia la tercera. */
+  @media (min-width:600px){ .rejilla{grid-template-columns:repeat(3,var(--tarjeta))} }
+  /* Cuatro columnas desde 900. Lo que sobre de la caja se reparte a los dos lados,
+     para que la rejilla quede exactamente centrada. */
+  @media (min-width:900px){ .rejilla{grid-template-columns:repeat(4,var(--tarjeta));justify-content:center} }
+  .tarjeta{width:var(--tarjeta);display:flex;flex-direction:column;height:100%}
+  .foto{width:var(--tarjeta);height:var(--tarjeta);background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;position:relative}
+  .velo{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  .sello{position:absolute;left:8px;bottom:8px;background:#262626;color:#f5f5f5;
+    font-size:11px;padding:4px 8px;border-radius:8px}
+  .foto img{max-width:100%;max-height:100%;object-fit:contain}
+  .foto .vacia{font-size:22px;color:#bdbdbd}
+  .nombre{margin-top:8px;font-size:14px;line-height:18px;height:60px;overflow:hidden}
+  .precio{margin-top:4px;font-size:14px;font-weight:600}
+  .agotado{color:var(--gris)}
+  .enCarrito.botonAgotado{background:rgba(255,255,255,.12);color:rgba(255,255,255,.38)}
+  .precioAntes{font-size:12px;color:var(--gris);text-decoration:line-through;margin-top:2px}
+  .enCarrito{margin-top:8px;background:#1e1e1e;color:var(--texto);border-radius:22px;
+    height:40px;display:grid;place-items:center;font-size:12px}
+  .agregar{margin-top:8px;background:var(--acento);color:#000;border-radius:22px;
+    height:40px;display:grid;place-items:center;font-size:12px;font-weight:600}
+  /* La accion se ancla al fondo de la tarjeta: en una fila todos los botones a la misma altura. */
+  .tarjeta .accion{margin-top:auto}
+
+  /* Barra "Ver carrito (n)" - DISENO 9: 56 de alto, surface-container, borde de
+     1 en outline-variant, y los dos textos en label-large (14). */
+  .barraCarrito{background:var(--superficie);height:56px;padding:0 16px;display:flex;
+    justify-content:space-between;align-items:center;border-top:1px solid var(--contorno)}
+  .barraCarrito .ver{color:var(--acento);font-size:14px;font-weight:500}
+  .barraCarrito .total{color:var(--texto);font-size:14px;font-weight:500}
+
+  .renglon{padding:14px 0;border-bottom:1px solid var(--linea)}
+  .renglon .cuerpo{display:flex;gap:12px}
+  .mini{width:68px;height:68px;background:#fff;border-radius:10px;flex:0 0 68px;display:grid;place-items:center;overflow:hidden}
+  .mini img{max-width:100%;max-height:100%;object-fit:contain}
+  .renglon .texto{flex:1;min-width:0}
+  .renglon .cabeza{display:flex;justify-content:space-between;gap:0;font-size:14px;line-height:18px}
+  .renglon .cabeza .nom{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .renglon .cabeza .imp{flex:0 0 79px;text-align:right;white-space:normal}
+  .renglon .abajo{display:flex;align-items:center;gap:12px;margin-top:10px}
+  .paso{display:flex;align-items:center;background:#1e1e1e;border-radius:22px}
+  .paso{width:114px;height:44px}
+  .paso button{width:44px;height:44px;background:none;border:0;color:var(--texto);font-size:18px}
+  .paso button:disabled{color:#4a4a4a}
+  .paso span{min-width:24px;text-align:center;font-size:14px}
+  .quitar{background:none;border:0;color:var(--gris);font-size:12px}
+
+  .pie{background:var(--barra);border-top:1px solid var(--linea);padding:12px 16px 16px}
+  .pie .fila{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .pie .fila .monto{font-size:15px;font-weight:600}
+  .pie button{width:100%;height:48px;margin-top:10px;border:0;border-radius:24px;
+    background:var(--acento);color:#000;font-size:14px;font-weight:600}
+  .pie button:disabled{background:#1e1e1e;color:var(--gris)}
+  .pie .avisoPedido{font-size:12px;color:var(--acento);margin-bottom:8px;line-height:16px}
+  .pie .sinDestino{font-size:12px;color:var(--gris);text-align:center;margin-top:10px;line-height:16px}
+  .vacio{color:var(--gris);text-align:center;padding:40px 0;font-size:14px}
+  .vacio .icono{font-size:44px;color:#4a4a4a;line-height:1;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="atras" id="atras">&#8249;</div>
+  <div class="titulos">
+    <h1 id="nombreTienda">Tienda</h1>
+    <div class="sub" id="subtitulo"></div>
+  </div>
+  <div class="bajar" id="bajar">&#8964;</div>
+  <div class="carrito" id="btnCarrito">Carrito</div>
+  <div class="cliente" id="btnCliente">Ver como cliente</div>
+</header>
+<div class="franja" id="franja" style="display:none">
+  <span>Así lo ve un cliente · aquí no se manda nada</span><a href="#" id="salir">Salir</a>
+</div>
+<main id="cuerpo"></main>
+<div class="pie" id="pie" style="display:none">
+  <div class="avisoPedido" id="avisoPedido" style="display:none"></div>
+  <div class="fila"><span>Total</span><span class="monto" id="totalPie"></span></div>
+  <button id="mandar">Mandar pedido</button>
+  <div class="sinDestino" id="sinDestino" style="display:none">Abre la tienda desde una conversación para mandar el pedido.</div>
+</div>
+<div class="barraCarrito" id="barraCarrito" style="display:none">
+  <span class="ver" id="verCarrito"></span><span class="total" id="totalBarra"></span>
+</div>
+<script>
+(function(){
+  var tienda = null, carrito = {renglones:[], piezas:0, total:"0,00 MXN"};
+  var comprador = false, enCarrito = false, espejo = false, puedeMandar = true;
+  var cuerpo = document.getElementById('cuerpo');
+
+  function nativo(mensaje){
+    try{
+      if (typeof MensajesTienda === 'undefined' || !MensajesTienda.recibir) return null;
+      return JSON.parse(MensajesTienda.recibir(JSON.stringify(mensaje)));
+    }catch(e){ return null; }
+  }
+  function dinero(v){ // 1247 -> 1.247,00 MXN
+    var c = Math.round(Math.abs(v)*100), e = Math.floor(c/100), d = c%100;
+    var s = String(e).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return (v<0?"-":"") + s + "," + (d<10?"0":"") + d + " MXN";
+  }
+  function importe(precio){
+    if(!precio) return 0;
+    var s = String(precio).replace(/\$/g,"").replace(/MXN|USD/g,"").replace(/\s/g,"");
+    if(!s) return 0;
+    var coma = s.lastIndexOf(','), punto = s.lastIndexOf('.');
+    if(coma>punto) s = s.replace(/\./g,"").replace(',', '.');
+    else if(punto>=0 && coma>=0) s = s.replace(/,/g,"");
+    else if(coma>=0) s = s.replace(',', '.');
+    return parseFloat(s)||0;
+  }
+  function piezasDe(id){
+    for(var i=0;i<carrito.renglones.length;i++) if(carrito.renglones[i].id===id) return carrito.renglones[i].cantidad;
+    return 0;
+  }
+
+  function pintar(){
+    var t = tienda || {productos:[], nombre:""};
+    document.getElementById('nombreTienda').textContent = (t.nombre && t.nombre.trim()) ? t.nombre.trim() : "Tienda";
+    document.getElementById('franja').style.display = comprador ? "flex" : "none";
+    document.getElementById('btnCliente').style.display = comprador ? "none" : "block";
+    // DISENO 9: el dueno no ve carrito ni "Carrito". El carrito es la cara del
+    // cliente; si el dueno lo tuviera, veria la interfaz del comprador encima de
+    // la suya, que es justo la fuga que no puede haber entre los dos papeles.
+    if(!comprador) enCarrito = false;
+    var btn = document.getElementById('btnCarrito');
+    btn.style.display = comprador ? "block" : "none";
+    btn.textContent = carrito.piezas>0 ? ("Carrito · " + carrito.piezas) : "Carrito";
+    btn.className = "carrito" + (carrito.piezas>0 ? " con" : "");
+    document.body.classList.toggle("modoCarrito", !!enCarrito);
+    document.getElementById('subtitulo').textContent = enCarrito
+      ? ("Pedido a " + ((t.nombre&&t.nombre.trim())?t.nombre.trim():"esta tienda"))
+      : (t.productos.length===1 ? "1 producto" : t.productos.length + " productos");
+    cuerpo.innerHTML = "";
+    if(enCarrito) pintarCarrito(); else pintarRejilla(t);
+    pintarPie();
+  }
+
+  function pintarRejilla(t){
+    // Estado vacio (DISENO 9): icono y una linea, no una pagina en negro con
+    // "Todo el catalogo - 0 productos".
+    if(!(t.productos||[]).length){
+      var vac = document.createElement('div'); vac.className="vacio";
+      var ic = document.createElement('div'); ic.className="icono"; ic.textContent="▦";
+      var li = document.createElement('div');
+      li.textContent = "Esta tienda todavía no tiene productos.";
+      vac.appendChild(ic); vac.appendChild(li); cuerpo.appendChild(vac);
+      return;
+    }
+    var h = document.createElement('h2'); h.className="tituloBloque";
+    var t1=document.createElement('span'); t1.textContent="Todo el catálogo";
+    var t2=document.createElement('span'); t2.className="cuenta";
+    t2.textContent = (t.productos||[]).length + " productos";
+    h.appendChild(t1); h.appendChild(t2); cuerpo.appendChild(h);
+    if(!comprador && (!t.nombre || !t.nombre.trim())){
+      var n = document.createElement('p'); n.className="nota";
+      n.textContent = "Esta tienda todavía no tiene nombre. Se pone en la administración.";
+      cuerpo.appendChild(n);
+    }
+    var g = document.createElement('div'); g.className = "rejilla";
+    (t.productos||[]).forEach(function(p){
+      var c = document.createElement('div'); c.className = "tarjeta";
+      var f = document.createElement('div'); f.className = "foto";
+      if(p.foto){ var im = document.createElement('img'); im.src = p.foto; f.appendChild(im); }
+      else { var v = document.createElement('div'); v.className="vacia"; v.textContent="▦"; f.appendChild(v); }
+      if(p.existencia===0){
+        var velo=document.createElement('div'); velo.className="velo"; f.appendChild(velo);
+        var sello=document.createElement('div'); sello.className="sello"; sello.textContent="Agotado"; f.appendChild(sello);
+      }
+      c.appendChild(f);
+      var nom = document.createElement('div'); nom.className="nombre"; nom.textContent = p.nombre||""; c.appendChild(nom);
+      var pr = document.createElement('div'); pr.className = "precio" + (p.existencia===0?" agotado":"");
+      pr.textContent = p.precio||""; c.appendChild(pr);
+      if(p.precioAntes){ var pa=document.createElement('div'); pa.className="precioAntes"; pa.textContent=p.precioAntes; c.appendChild(pa); }
+
+      if(comprador){
+        var pz = piezasDe(p.id);
+        var acc = document.createElement('div');
+        if(p.existencia===0){ acc.className="enCarrito agotado botonAgotado accion"; acc.textContent="Agotado"; }
+        else if(pz>0){ acc.className="enCarrito accion"; acc.textContent="✓  En el carrito · " + pz; }
+        else { acc.className="agregar accion"; acc.textContent="+  Agregar al carrito";
+               acc.onclick = function(){ agregar(p.id); }; }
+        c.appendChild(acc);
+      }
+      g.appendChild(c);
+    });
+    cuerpo.appendChild(g);
+  }
+
+  function pintarCarrito(){
+    if(!carrito.renglones.length){
+      var v = document.createElement('div'); v.className="vacio"; v.textContent="El carrito está vacío."; cuerpo.appendChild(v); return;
+    }
+    carrito.renglones.forEach(function(r){
+      var d = document.createElement('div'); d.className="renglon";
+      var cuerpoR = document.createElement('div'); cuerpoR.className="cuerpo";
+      var mini = document.createElement('div'); mini.className="mini";
+      var prod = (tienda && tienda.productos || []).filter(function(x){return x.id===r.id;})[0];
+      if(prod && prod.foto){ var imf=document.createElement('img'); imf.src=prod.foto; mini.appendChild(imf); }
+      else { var vv=document.createElement('div'); vv.className="vacia"; vv.textContent="▦"; mini.appendChild(vv); }
+      cuerpoR.appendChild(mini);
+      var col = document.createElement('div'); col.className="texto";
+      var cab = document.createElement('div'); cab.className="cabeza";
+      var n = document.createElement('div'); n.className="nom"; n.textContent = r.nombre;
+      var im = document.createElement('div'); im.className="imp";
+      im.textContent = dinero(importe(r.precio)*r.cantidad);
+      cab.appendChild(n); cab.appendChild(im); col.appendChild(cab);
+      var ab = document.createElement('div'); ab.className="abajo";
+      var paso = document.createElement('div'); paso.className="paso";
+      var menos = document.createElement('button'); menos.textContent="−"; menos.disabled = r.cantidad<=1;
+      menos.onclick = function(){ cambiar(r.id, r.cantidad-1); };
+      var cant = document.createElement('span'); cant.textContent = r.cantidad;
+      var mas = document.createElement('button'); mas.textContent="+";
+      mas.onclick = function(){ cambiar(r.id, r.cantidad+1); };
+      paso.appendChild(menos); paso.appendChild(cant); paso.appendChild(mas);
+      var q = document.createElement('button'); q.className="quitar"; q.textContent="Quitar";
+      q.onclick = function(){ quitar(r.id); };
+      ab.appendChild(paso); ab.appendChild(q); col.appendChild(ab);
+      cuerpoR.appendChild(col); d.appendChild(cuerpoR);
+      cuerpo.appendChild(d);
+    });
+  }
+
+  function pintarPie(){
+    var conPie = enCarrito && carrito.renglones.length>0 && !espejo;
+    document.getElementById('pie').style.display = conPie ? "block" : "none";
+    document.getElementById('totalPie').textContent = carrito.total;
+    var boton = document.getElementById('mandar');
+    boton.style.display = puedeMandar ? "block" : "none";
+    boton.disabled = !conPie;
+    document.getElementById('sinDestino').style.display = puedeMandar ? "none" : "block";
+    if(conPie && puedeMandar) aviso("");
+    var barra = document.getElementById('barraCarrito');
+    var conBarra = comprador && !enCarrito && carrito.piezas>0;
+    barra.style.display = conBarra ? "flex" : "none";
+    if(conBarra){
+      document.getElementById('verCarrito').textContent = "Ver carrito (" + carrito.piezas + ")";
+      document.getElementById('totalBarra').textContent = carrito.total;
+    }
+  }
+
+  var VACIO = {renglones:[], piezas:0, total:"0,00 MXN"};
+  function refrescarCarrito(){
+    if(espejo){ carrito = {renglones:[], piezas:0, total:"0,00 MXN"}; pintar(); return; }
+    var r = nativo({type:"cart.get"});
+    if(r && r.type==="cart") carrito = r;
+    pintar();
+  }
+  // En el modo "asi lo ve un cliente" no se toca el carrito del dueno.
+  function agregar(id){ if(espejo) return; nativo({type:"cart.add", id:id, cantidad:1}); refrescarCarrito(); }
+  function cambiar(id, cantidad){ if(espejo||cantidad<1) return; nativo({type:"cart.set", id:id, cantidad:cantidad}); refrescarCarrito(); }
+  function quitar(id){ if(espejo) return; nativo({type:"cart.remove", id:id}); refrescarCarrito(); }
+
+  document.getElementById('atras').onclick = function(){
+    if(enCarrito){ enCarrito=false; pintar(); return; }
+    nativo({type:"close"});
+  };
+  document.getElementById('bajar').onclick = function(){ nativo({type:"minimize"}); };
+  document.getElementById('btnCarrito').onclick = function(){ enCarrito = true; pintar(); };
+  document.getElementById('btnCliente').onclick = function(){ comprador = true; espejo = true; enCarrito = false; refrescarCarrito(); };
+  // La liga publica (el comprador de verdad) entra con la cara del comprador y sin espejo.
+  // La app dice si la tienda va en claro. Se aplica a <html> y no toca nada mas.
+  window.MensajesTiendaTema = function(claro){
+    try { document.documentElement.classList.toggle("claro", !!claro); } catch(e) { }
+  };
+  window.MensajesTiendaModo = function(cliente, mirror){
+    comprador = !!cliente; espejo = !!mirror; enCarrito = false;
+    var b = document.getElementById('btnCliente'); if(b) b.style.display = comprador ? "none" : "block";
+    refrescarCarrito();
+  };
+  document.getElementById('salir').onclick = function(e){ e.preventDefault(); comprador = false; espejo = false; enCarrito = false; refrescarCarrito(); };
+  document.getElementById('verCarrito').onclick = function(){ enCarrito = true; pintar(); };
+  document.getElementById('barraCarrito').onclick = function(){ enCarrito = true; pintar(); };
+  var MOTIVOS = {
+    "vacio":"El carrito está vacío.",
+    "producto":"Un producto del carrito ya no está en el catálogo. Quítalo para seguir.",
+    "precio-cambio":"Cambió un precio. Vuelve a abrir la tienda y mándalo otra vez.",
+    "precio-ilegible":"Un producto no tiene precio claro. El dueño tiene que corregirlo.",
+    "agotado":"Un producto del carrito está agotado. Quítalo para seguir.",
+    "existencia":"No hay tantas piezas. Ajusta la cantidad.",
+    "sin-chat":"Abre la tienda desde una conversación para mandar el pedido.",
+    "envio":"No se pudo mandar el pedido."
+  };
+  function aviso(texto){
+    var d = document.getElementById('avisoPedido');
+    d.textContent = texto || "";
+    d.style.display = texto ? "block" : "none";
+  }
+  function decirError(r){
+    var m = r && r.motivo ? r.motivo : "envio";
+    var t = MOTIVOS[m] || "No se pudo mandar el pedido.";
+    if(r && r.detalle) t = t.replace(/\.$/, "") + " (" + r.detalle + ").";
+    aviso(t);
+  }
+  document.getElementById('mandar').onclick = function(){
+    if(espejo) return; // modo espejo: aqui no se manda nada
+    if(!puedeMandar){ decirError({motivo:"sin-chat"}); return; }
+    var r = nativo({type:"order.submit", renglones: carrito.renglones.map(function(x){
+      return {id:x.id, cantidad:x.cantidad, precio:x.precio};
+    })});
+    if(r && r.type==="order"){ carrito = {renglones:[], piezas:0, total:"0,00 MXN"}; enCarrito=false; aviso(""); pintar(); }
+    else if(r && r.type==="error") decirError(r);
+    else decirError({motivo:"envio"});
+  };
+
+  function arrancar(){
+    var c = nativo({type:"catalog.get"});
+    if(c && c.type==="catalog"){ tienda = c.tienda; puedeMandar = c.puedeMandar !== false; }
+    var r = nativo({type:"cart.get"});
+    if(r && r.type==="cart") carrito = r;
+    pintar();
+  }
+  window.MensajesTiendaPintar = arrancar;
+  arrancar();
+})();
+</script>
+</body>
+</html>
