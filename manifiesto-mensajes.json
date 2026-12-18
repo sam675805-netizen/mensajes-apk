@@ -1,7 +1,7 @@
 {
-  "ver": 10147,
-  "nota": "Mensajes 10147. Bloqueo al volver y aviso de version encima de la huella.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10147-apk/Mensajes.apk",
-  "sha256": "2030a1c036c33a0325a75990ad2125d716e4cedd21f359733ef13d079c6885ac",
+  "ver": 10148,
+  "nota": "Mensajes 10148. Reintento automatico y reanudacion de la descarga.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10148-apk/Mensajes.apk",
+  "sha256": "9806dd502024a2a1f34c040636c783587aa0a2adc84728c7d4ed56ed2ca584ef",
   "bytes": 25147325
 }
