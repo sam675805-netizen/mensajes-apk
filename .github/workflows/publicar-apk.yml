@@ -1,23 +1,36 @@
 name: Publicar APK
 
-# Publica un APK en este repositorio sin tener que subirlo a mano.
-# El APK se sube en partes a cualquier lugar publico (Drive con enlace abierto),
-# se pasan las ligas en orden, y este robot las descarga, las une y publica.
-# Tambien deja el manifiesto actualizado, que es lo que lee la app para actualizarse.
+# Publica una version de Mensajes en este repositorio a partir de las partes del APK.
+#
+# Como se usa:
+#   1. Sube las partes a la carpeta partes/ del repo: part-00, part-01, ... (cada una de menos
+#      de 25 MiB, que es el tope de subida por la pagina de GitHub).
+#   2. Actions > Publicar APK > Run workflow, con version, nota, sha256 y bytes del APK ya unido.
+#
+# Lo que hace, en este orden:
+#   - une las partes y comprueba el sha256 y el peso contra los que se le pasan;
+#   - crea el release v<version>-apk con dos assets: Mensajes.apk y manifiesto-mensajes.json;
+#   - vuelve a bajar el asset Mensajes.apk desde el release y compara su sha256 (si no coincide, falla);
+#   - marca el release como Latest y borra los demas releases v<numero>-apk, para que quede uno solo;
+#   - escribe el manifiesto en main con ver, versionCode, sha256, bytes y la liga del asset;
+#   - borra las partes del repo;
+#   - manda el aviso push al tema versiones con la identidad federada (sin secretos de llave).
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Numero de version (ej. 74). El tag sera v<version>-apk"
-        required: true
-      urls:
-        description: "Ligas publicas de descarga, en orden, separadas por espacio. Una sola si el APK cabe completo."
+        description: "Numero de version, que es tambien el versionCode (ej. 10160)"
         required: true
       nota:
         description: "Nota corta para el manifiesto y el release"
-        required: false
-        default: "Actualizacion de la app"
+        required: true
+      sha256:
+        description: "sha256 del APK ya unido"
+        required: true
+      bytes:
+        description: "Peso exacto del APK ya unido, en bytes"
+        required: true
 
 permissions:
   contents: write
@@ -30,69 +43,97 @@ jobs:
       - name: Traer el repositorio
         uses: actions/checkout@v4
 
-      - name: Instalar gdown para las ligas de Drive
-        run: pip install "gdown==4.7.3"
-
-      - name: Descargar las partes y unirlas
+      - name: Unir las partes y comprobar sha256 y peso
         run: |
           set -euo pipefail
-          mkdir -p /tmp/apk
-          i=0
-          for u in ${{ inputs.urls }}; do
-            i=$((i+1))
-            echo "Parte $i: $u"
-            case "$u" in
-              *drive.google.com*|*docs.google.com*)
-                gdown --fuzzy -O "/tmp/apk/parte$i" "$u"
-                ;;
-              *)
-                curl -fL --retry 3 --retry-delay 5 -o "/tmp/apk/parte$i" "$u"
-                ;;
-            esac
-            ls -l "/tmp/apk/parte$i"
-          done
-          cat $(ls /tmp/apk/parte* | sort -V) > /tmp/Mensajes.apk
-          echo "--- tamano final ---"
-          ls -l /tmp/Mensajes.apk
-          echo "--- sha256 ---"
-          sha256sum /tmp/Mensajes.apk
-          test -s /tmp/Mensajes.apk
+          ls -l partes
+          cat $(ls partes/part-* | sort -V) > /tmp/Mensajes.apk
+          stat -c %s /tmp/Mensajes.apk
+          echo "${{ inputs.sha256 }}  /tmp/Mensajes.apk" | sha256sum -c -
+          test "$(stat -c %s /tmp/Mensajes.apk)" = "${{ inputs.bytes }}"
+          echo "sha256 y peso coinciden"
 
-      - name: Comprobar que es un APK
+      - name: Escribir el manifiesto
+        env:
+          VERSION: ${{ inputs.version }}
+          NOTA: ${{ inputs.nota }}
+          SHA256: ${{ inputs.sha256 }}
+          BYTES: ${{ inputs.bytes }}
         run: |
           set -euo pipefail
-          head -c 2 /tmp/Mensajes.apk | xxd | head -1
-          unzip -l /tmp/Mensajes.apk | head -20
-          unzip -l /tmp/Mensajes.apk | grep -q "AndroidManifest.xml"
+          python3 - <<'PY'
+          import json, os
+          v = os.environ["VERSION"]
+          manifiesto = {
+              "ver": int(v),
+              "versionCode": int(v),
+              "nota": os.environ["NOTA"],
+              "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v%s-apk/Mensajes.apk" % v,
+              "sha256": os.environ["SHA256"],
+              "bytes": int(os.environ["BYTES"]),
+          }
+          with open("manifiesto-mensajes.json", "w", encoding="utf-8") as f:
+              json.dump(manifiesto, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          print(open("manifiesto-mensajes.json", encoding="utf-8").read())
+          PY
 
-      - name: Publicar el release
+      - name: Crear el release con sus assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           V="${{ inputs.version }}"
           TAG="v${V}-apk"
-          cp /tmp/Mensajes.apk "/tmp/Mensajes-${V}.apk"
+          cp /tmp/Mensajes.apk ./Mensajes.apk
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "/tmp/Mensajes-${V}.apk" /tmp/Mensajes.apk --clobber
+            gh release upload "$TAG" Mensajes.apk manifiesto-mensajes.json --clobber
           else
-            gh release create "$TAG" "/tmp/Mensajes-${V}.apk" /tmp/Mensajes.apk \
-              --title "Mensajes ${V}" --notes "${{ inputs.nota }}"
+            gh release create "$TAG" --title "Mensajes ${V}" --notes "${{ inputs.nota }}. Solo arm64." --latest=false Mensajes.apk manifiesto-mensajes.json
           fi
+          gh release view "$TAG" --json assets | jq -r '.assets[].name'
 
-      - name: Actualizar el manifiesto
+      - name: Bajar el asset y comparar su sha256
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          V="${{ inputs.version }}"
-          NOTA="${{ inputs.nota }}"
-          printf '{\n  "ver": %s,\n  "nota": "%s",\n  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v%s-apk/Mensajes.apk"\n}\n' "$V" "$NOTA" "$V" > manifiesto-mensajes.json
-          cat manifiesto-mensajes.json
-          git config user.name "instinct-bot"
-          git config user.email "instinct-bot@users.noreply.github.com"
+          rm -rf /tmp/bajado && mkdir -p /tmp/bajado
+          gh release download "v${{ inputs.version }}-apk" --pattern Mensajes.apk --dir /tmp/bajado
+          stat -c %s /tmp/bajado/Mensajes.apk
+          sha256sum /tmp/bajado/Mensajes.apk | tee /tmp/sha_bajado.txt
+          grep -q "^${{ inputs.sha256 }} " /tmp/sha_bajado.txt
+          echo "el asset servido coincide con el APK"
+
+      - name: Dejar esta como la unica vigente
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          NUEVO="v${{ inputs.version }}-apk"
+          gh release edit "$NUEVO" --latest
+          TAGS=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          for tag in $TAGS; do
+            case "$tag" in
+              v[0-9]*-apk)
+                if [ "$tag" != "$NUEVO" ]; then
+                  echo "borrando $tag"
+                  gh release delete "$tag" --yes < /dev/null
+                fi
+                ;;
+            esac
+          done
+          gh release list --limit 10
+
+      - name: Manifiesto en main y limpiar las partes
+        run: |
+          set -euo pipefail
+          rm -f Mensajes.apk
+          git rm -r -f partes
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add manifiesto-mensajes.json
-          git commit -m "manifiesto: ver ${V}" || echo "sin cambios en el manifiesto"
+          git commit -m "manifiesto: ver ${{ inputs.version }}"
           git push
 
       - name: Pedir el token de Google (identidad federada)
@@ -112,7 +153,6 @@ jobs:
           FCM_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
           set -o pipefail
-          V="${{ inputs.version }}"
-          NOTA="${{ inputs.nota }}"
-          SHA=$(sha256sum /tmp/Mensajes.apk | cut -d' ' -f1)
-          node tools/aviso-push.mjs "$V" "$NOTA" "$SHA"
+          SALIDA=$(node tools/aviso-push.mjs "${{ inputs.version }}" "${{ inputs.nota }}" "${{ inputs.sha256 }}" 2>&1) || true
+          echo "SALIDA: $SALIDA"
+          { echo "## Resultado del aviso"; echo '```'; echo "$SALIDA"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
