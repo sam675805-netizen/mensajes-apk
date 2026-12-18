@@ -1,0 +1,31 @@
+name: limpiar-releases
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Borrar todos los releases menos el vigente
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "--- antes:"
+          gh release list --limit 200
+          for t in $(gh release list --limit 200 --json tagName --jq '.[].tagName'); do
+            if [ "$t" != "v10143-apk" ]; then
+              echo "borrando $t"
+              gh release delete "$t" --yes --cleanup-tag=false || echo "fallo al borrar $t"
+            fi
+          done
+          echo "--- despues:"
+          gh release list --limit 200
+      - name: Quitar el workflow temporal
+        run: |
+          git rm -f .github/workflows/limpiar-releases.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "limpiar-releases: quitar el workflow temporal"
+          git push
