@@ -1,8 +1,8 @@
 {
-  "ver": 10162,
-  "versionCode": 10162,
-  "nota": "Mensajes 10162. El aviso de version descarga sin abrir la app",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10162-apk/Mensajes.apk",
-  "sha256": "fb0d0c623af5bc9758985e1d78462b9f8dcfeb32814e2541d0ea23b1de2fb602",
-  "bytes": 27190388
+  "ver": 10163,
+  "versionCode": 10163,
+  "nota": "Mensajes 10163. Reconexion sola y arranque tras actualizar",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10163-apk/Mensajes.apk",
+  "sha256": "006df6876bf0b91f1fe67810a00c98b795f3969f2ebe428cf61a6bee484a1309",
+  "bytes": 27194484
 }
