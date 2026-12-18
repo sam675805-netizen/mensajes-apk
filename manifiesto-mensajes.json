@@ -1,7 +1,7 @@
 {
-  "ver": 10151,
-  "nota": "Mensajes 10151. Notificaciones push dentro de la app.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10151-apk/Mensajes.apk",
-  "sha256": "12062bce39f42aa610c26a0bea4e4700164e96c6beb344a1bcf06f3e406cc793",
+  "ver": 10152,
+  "nota": "Mensajes 10152. Push con la suscripcion al tema y boton de bateria.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10152-apk/Mensajes.apk",
+  "sha256": "4b8474a0032c937fc1b64f3243b11a45314699a5f2fad00d62feeb9daaea348d",
   "bytes": 26698868
 }
