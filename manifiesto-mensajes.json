@@ -1,7 +1,7 @@
 {
-  "ver": 10148,
-  "nota": "Mensajes 10148. Reintento automatico y reanudacion de la descarga.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10148-apk/Mensajes.apk",
-  "sha256": "9806dd502024a2a1f34c040636c783587aa0a2adc84728c7d4ed56ed2ca584ef",
+  "ver": 10149,
+  "nota": "Mensajes 10149. Tocar la notificacion arranca la descarga.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10149-apk/Mensajes.apk",
+  "sha256": "0f214eadb2c0e69111d4e49e7aca60e820433750df6741f1a2d34337bfb1a248",
   "bytes": 25147325
 }
