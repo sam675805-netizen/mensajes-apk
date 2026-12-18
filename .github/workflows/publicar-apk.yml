@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   publicar:
@@ -93,3 +94,25 @@ jobs:
           git add manifiesto-mensajes.json
           git commit -m "manifiesto: ver ${V}" || echo "sin cambios en el manifiesto"
           git push
+
+      - name: Pedir el token de Google (identidad federada)
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/955294657772/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: firebase-adminsdk-fbsvc@mensajes-e17cf.iam.gserviceaccount.com
+          token_format: access_token
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Avisar por push que hay version nueva
+        env:
+          FCM_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -o pipefail
+          V="${{ inputs.version }}"
+          NOTA="${{ inputs.nota }}"
+          SHA=$(sha256sum /tmp/Mensajes.apk | cut -d' ' -f1)
+          node tools/aviso-push.mjs "$V" "$NOTA" "$SHA"
