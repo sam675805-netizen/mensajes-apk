@@ -1,7 +1,7 @@
 {
-  "ver": 10146,
-  "nota": "Mensajes 10146. Actualizacion de prueba: descarga del APK y aviso en la barra.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10146-apk/Mensajes.apk",
-  "sha256": "83df97e44f13db3b0df4d3c3c4169edc7e5ad10062fd60d1c9be358c8b8c663c",
+  "ver": 10147,
+  "nota": "Mensajes 10147. Bloqueo al volver y aviso de version encima de la huella.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10147-apk/Mensajes.apk",
+  "sha256": "2030a1c036c33a0325a75990ad2125d716e4cedd21f359733ef13d079c6885ac",
   "bytes": 25147325
 }
