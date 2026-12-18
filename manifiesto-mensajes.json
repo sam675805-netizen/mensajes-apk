@@ -1,7 +1,7 @@
 {
-  "ver": 10149,
-  "nota": "Mensajes 10149. Tocar la notificacion arranca la descarga.",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10149-apk/Mensajes.apk",
-  "sha256": "0f214eadb2c0e69111d4e49e7aca60e820433750df6741f1a2d34337bfb1a248",
-  "bytes": 25147325
+  "ver": 10151,
+  "nota": "Mensajes 10151. Notificaciones push dentro de la app.",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10151-apk/Mensajes.apk",
+  "sha256": "12062bce39f42aa610c26a0bea4e4700164e96c6beb344a1bcf06f3e406cc793",
+  "bytes": 26698868
 }
