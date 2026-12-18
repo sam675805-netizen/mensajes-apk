@@ -1,0 +1,48 @@
+name: publicar-release-10152
+on:
+  push:
+    paths:
+      - 'tmp152/part-01'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unir, verificar y crear el release con sus assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cat tmp152/part-00 tmp152/part-01 > /tmp/Mensajes.apk
+          echo "4b8474a0032c937fc1b64f3243b11a45314699a5f2fad00d62feeb9daaea348d  /tmp/Mensajes.apk" | sha256sum -c -
+          stat -c %s /tmp/Mensajes.apk
+          printf '%s\n' '{' '  "ver": 10152,' '  "nota": "Mensajes 10152. Push con la suscripcion al tema y boton de bateria.",' '  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10152-apk/Mensajes.apk",' '  "sha256": "4b8474a0032c937fc1b64f3243b11a45314699a5f2fad00d62feeb9daaea348d",' '  "bytes": 26698868' '}' > /tmp/manifiesto-mensajes.json
+          cp /tmp/Mensajes.apk ./Mensajes.apk
+          cp /tmp/manifiesto-mensajes.json ./manifiesto-mensajes.json
+          gh release create v10152-apk --title "Mensajes 10152" --notes "Mensajes 10152. Push con la suscripcion al tema y boton de bateria. Solo arm64." --latest=false Mensajes.apk manifiesto-mensajes.json
+          echo "--- assets subidos:"
+          gh release view v10152-apk --json assets | jq -r '.assets[].name'
+      - name: Verificar, dejar solo esta vigente y limpiar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          NOMBRES=$(gh release view v10152-apk --json assets | jq -r '.assets[].name' | sort | tr '\n' ' ')
+          echo "assets: $NOMBRES"
+          case "$NOMBRES" in
+            *Mensajes.apk*manifiesto-mensajes.json*|*manifiesto-mensajes.json*Mensajes.apk*) echo "los dos assets estan" ;;
+            *) echo "faltan assets"; exit 1 ;;
+          esac
+          gh release edit v10152-apk --latest
+          gh release delete v10151-apk --yes
+          gh release list --limit 5
+          rm -f Mensajes.apk
+          git rm -r -f tmp152
+          git rm -f .github/workflows/publicar-release-10152.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add manifiesto-mensajes.json
+          git commit -m "manifiesto: ver 10152"
+          git push
