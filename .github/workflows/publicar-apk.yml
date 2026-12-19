@@ -9,8 +9,8 @@ name: Publicar APK
 #
 # Lo que hace, en este orden:
 #   - une las partes y comprueba el sha256 y el peso contra los que se le pasan;
-#   - crea el release v<version>-apk con dos assets: Mensajes.apk y manifiesto-mensajes.json;
-#   - vuelve a bajar el asset Mensajes.apk desde el release y compara su sha256 (si no coincide, falla);
+#   - crea el release v<version>-apk con dos assets: Mensajes-<version>.apk y manifiesto-mensajes.json;
+#   - vuelve a bajar el asset Mensajes-<version>.apk desde el release y compara su sha256 (si no coincide, falla);
 #   - marca el release como Latest y borra los demas releases v<numero>-apk, para que quede uno solo;
 #   - escribe el manifiesto en main con ver, versionCode, sha256, bytes y la liga del asset;
 #   - borra las partes del repo;
@@ -68,7 +68,7 @@ jobs:
               "ver": int(v),
               "versionCode": int(v),
               "nota": os.environ["NOTA"],
-              "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v%s-apk/Mensajes.apk" % v,
+              "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v%s-apk/Mensajes-%s.apk" % (v, v),
               "sha256": os.environ["SHA256"],
               "bytes": int(os.environ["BYTES"]),
           }
@@ -85,11 +85,12 @@ jobs:
           set -euo pipefail
           V="${{ inputs.version }}"
           TAG="v${V}-apk"
-          cp /tmp/Mensajes.apk ./Mensajes.apk
+          ASSET="Mensajes-${V}.apk"
+          cp /tmp/Mensajes.apk "./$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Mensajes.apk manifiesto-mensajes.json --clobber
+            gh release upload "$TAG" "$ASSET" manifiesto-mensajes.json --clobber
           else
-            gh release create "$TAG" --title "Mensajes ${V}" --notes "${{ inputs.nota }}. Solo arm64." --latest=false Mensajes.apk manifiesto-mensajes.json
+            gh release create "$TAG" --title "Mensajes ${V}" --notes "${{ inputs.nota }}. Solo arm64." --latest=false "$ASSET" manifiesto-mensajes.json
           fi
           gh release view "$TAG" --json assets | jq -r '.assets[].name'
 
@@ -99,9 +100,10 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf /tmp/bajado && mkdir -p /tmp/bajado
-          gh release download "v${{ inputs.version }}-apk" --pattern Mensajes.apk --dir /tmp/bajado
-          stat -c %s /tmp/bajado/Mensajes.apk
-          sha256sum /tmp/bajado/Mensajes.apk | tee /tmp/sha_bajado.txt
+          ASSET="Mensajes-${{ inputs.version }}.apk"
+          gh release download "v${{ inputs.version }}-apk" --pattern "$ASSET" --dir /tmp/bajado
+          stat -c %s "/tmp/bajado/$ASSET"
+          sha256sum "/tmp/bajado/$ASSET" | tee /tmp/sha_bajado.txt
           grep -q "^${{ inputs.sha256 }} " /tmp/sha_bajado.txt
           echo "el asset servido coincide con el APK"
 
@@ -128,7 +130,7 @@ jobs:
       - name: Manifiesto en main y limpiar las partes
         run: |
           set -euo pipefail
-          rm -f Mensajes.apk
+          rm -f "Mensajes-${{ inputs.version }}.apk"
           git rm -r -f partes
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -156,3 +158,4 @@ jobs:
           SALIDA=$(node tools/aviso-push.mjs "${{ inputs.version }}" "${{ inputs.nota }}" "${{ inputs.sha256 }}" 2>&1) || true
           echo "SALIDA: $SALIDA"
           { echo "## Resultado del aviso"; echo '```'; echo "$SALIDA"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
