@@ -1,0 +1,48 @@
+name: subir-asset-10184
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unir partes y comprobar sha256 y bytes
+        run: |
+          set -euo pipefail
+          cat $(ls partes/part-* | sort -V) > /tmp/apk.bin
+          stat -c %s /tmp/apk.bin
+          echo "7decd84f39c76003d52f629a3ee429fbe6e8a1a523a9edb1e8e21538513fed02  /tmp/apk.bin" | sha256sum -c -
+          test "$(stat -c %s /tmp/apk.bin)" = "27210868"
+      - name: Subir el asset con su nombre
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v10184-apk"
+          gh release view "$TAG" --json assets | jq -r '.assets[].name'
+          gh release upload "$TAG" "/tmp/apk.bin#Mensajes-10184.apk" --clobber
+          sleep 10
+          gh release view "$TAG" --json assets | jq -r '.assets[] | "\(.name) \(.size) \(.digest // "")"'
+      - name: Bajar el asset publicado y comparar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/bajado && mkdir -p /tmp/bajado
+          gh release download "v10184-apk" --pattern "Mensajes-10184.apk" --dir /tmp/bajado
+          stat -c %s /tmp/bajado/Mensajes-10184.apk
+          sha256sum /tmp/bajado/Mensajes-10184.apk | tee /tmp/sha.txt
+          grep -q "^7decd84f39c76003d52f629a3ee429fbe6e8a1a523a9edb1e8e21538513fed02 " /tmp/sha.txt
+          echo "el asset servido coincide con el APK"
+      - name: Limpiar
+        run: |
+          set -euo pipefail
+          git rm -r -f partes
+          git rm -f .github/workflows/subir-asset-10184.yml
+          git rm -f .github/workflows/levantar-asset-10184.yml || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "asset 10184 subido; partes y workflows temporales fuera" || echo "nada que borrar"
+          git push
