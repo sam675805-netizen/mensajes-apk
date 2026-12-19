@@ -1,8 +1,8 @@
 {
-  "ver": 10182,
-  "versionCode": 10182,
-  "nota": "Mensajes 10182. Version nueva",
-  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10182-apk/Mensajes.apk",
-  "sha256": "5d5da50b2b6ca98b8782037203a6dd1a401d479e88999bad3d4ffddd85bb3724",
-  "bytes": 27206772
+  "ver": 10183,
+  "versionCode": 10183,
+  "nota": "Mensajes 10183. Descarga e instalacion desde la app",
+  "apk": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10183-apk/Mensajes-10183.apk",
+  "sha256": "4df1613d107637d1a055266a84a2d5f1ebc1846e2d6fff1c55d747fa75542f79",
+  "bytes": 27210868
 }
