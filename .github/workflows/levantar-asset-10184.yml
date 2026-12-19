@@ -1,0 +1,53 @@
+name: levantar-asset-10184
+on:
+  push:
+    paths:
+      - 'partes/part-01'
+permissions:
+  contents: write
+jobs:
+  levantar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unir partes y comprobar sha256 y bytes
+        run: |
+          set -euo pipefail
+          cat $(ls partes/part-* | sort -V) > /tmp/Mensajes-10184.apk
+          stat -c %s /tmp/Mensajes-10184.apk
+          echo "7decd84f39c76003d52f629a3ee429fbe6e8a1a523a9edb1e8e21538513fed02  /tmp/Mensajes-10184.apk" | sha256sum -c -
+          test "$(stat -c %s /tmp/Mensajes-10184.apk)" = "27210868"
+      - name: Borrar el asset y volver a subirlo con el mismo nombre
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v10184-apk"
+          NOMBRE="Mensajes-10184.apk"
+          gh release view "$TAG" --json assets | jq -r '.assets[].name'
+          gh release delete-asset "$TAG" "$NOMBRE" --yes || echo "no estaba"
+          sleep 5
+          cp /tmp/Mensajes-10184.apk "/tmp/$NOMBRE"
+          gh release upload "$TAG" "/tmp/$NOMBRE" --clobber
+          sleep 10
+          gh release view "$TAG" --json assets | jq -r '.assets[] | "\(.name) \(.size) \(.digest // "")"'
+      - name: Bajar el asset publicado y comparar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/bajado && mkdir -p /tmp/bajado
+          gh release download "v10184-apk" --pattern "Mensajes-10184.apk" --dir /tmp/bajado
+          stat -c %s /tmp/bajado/Mensajes-10184.apk
+          sha256sum /tmp/bajado/Mensajes-10184.apk | tee /tmp/sha.txt
+          grep -q "^7decd84f39c76003d52f629a3ee429fbe6e8a1a523a9edb1e8e21538513fed02 " /tmp/sha.txt
+          echo "el asset servido coincide con el APK"
+      - name: Limpiar
+        run: |
+          set -euo pipefail
+          git rm -r -f partes
+          git rm -f .github/workflows/levantar-asset-10184.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "levantar-asset-10184: partes borradas" || echo "nada que borrar"
+          git push
