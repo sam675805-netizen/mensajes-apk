@@ -1,0 +1,69 @@
+name: unir-apk
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag del release (ej. v10164)'
+        required: true
+      archivo:
+        description: 'Nombre del APK a publicar (ej. MensajesNegocio-164.apk)'
+        required: true
+      sha256:
+        description: 'sha256 del APK unido'
+        required: true
+      bytes:
+        description: 'tamano exacto en bytes'
+        required: true
+permissions:
+  contents: write
+jobs:
+  unir:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      ARCHIVO: ${{ inputs.archivo }}
+      SHA: ${{ inputs.sha256 }}
+      BYTES: ${{ inputs.bytes }}
+    steps:
+      - name: Localizar el release
+        run: |
+          set -euo pipefail
+          ID=$(gh api "repos/$REPO/releases?per_page=100" --jq ".[] | select(.tag_name==\"$TAG\") | .id" | head -1)
+          test -n "$ID"
+          echo "RELEASE_ID=$ID" >> "$GITHUB_ENV"
+          gh api "repos/$REPO/releases/$ID/assets" --jq '.[] | "\(.id) \(.name) \(.size)"'
+      - name: Bajar los pedazos
+        run: |
+          set -euo pipefail
+          mkdir -p partes
+          for n in 1 2 3 4 5; do
+            AID=$(gh api "repos/$REPO/releases/$RELEASE_ID/assets" --jq ".[] | select(.name|endswith(\".part$n\")) | .id" | head -1)
+            if [ -z "$AID" ]; then continue; fi
+            gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$AID" > "partes/part$n"
+            stat -c "%n %s" "partes/part$n"
+          done
+          test -f partes/part1
+      - name: Unir y comprobar
+        run: |
+          set -euo pipefail
+          cat $(ls partes/part* | sort -V) > "$ARCHIVO"
+          stat -c %s "$ARCHIVO"
+          test "$(stat -c %s "$ARCHIVO")" = "$BYTES"
+          echo "$SHA  $ARCHIVO" | sha256sum -c -
+      - name: Subir el APK al release
+        run: |
+          set -euo pipefail
+          gh api --method POST -H "Content-Type: application/vnd.android.package-archive" --input "$ARCHIVO" "https://uploads.github.com/repos/$REPO/releases/$RELEASE_ID/assets?name=$ARCHIVO" > /dev/null
+          sleep 10
+          gh api "repos/$REPO/releases/$RELEASE_ID/assets" --jq '.[] | "\(.name) \(.size)"'
+      - name: Bajar el asset y comparar
+        run: |
+          set -euo pipefail
+          AID=$(gh api "repos/$REPO/releases/$RELEASE_ID/assets" --jq ".[] | select(.name==\"$ARCHIVO\") | .id" | head -1)
+          test -n "$AID"
+          gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$AID" > bajado.apk
+          stat -c %s bajado.apk
+          echo "$SHA  bajado.apk" | sha256sum -c -
+          echo "el asset servido coincide"
