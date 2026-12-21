@@ -10,6 +10,7 @@ El enlace «APK» de cada fila descarga ese archivo del release. La columna sha2
 
 | Versión | versionCode | Fecha (México) | Qué trajo | APK | Bytes | sha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 228 | 10228 | 20 dic 2026, 19:43 | Corregida la búsqueda web: ignora enlaces sueltos de páginas que no son resultados y permite abrir las fuentes. | [APK](https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10228-negocio/MensajesNegocio-228.apk) | 37.156.706 | `8ced394a20c07358f5bdb34113aa8fe230726bb44001c58334620fb2090ad994` |
 | 227 | 10227 | 20 dic 2026, 19:14 | Versión de prueba para Sam, pendiente de su visto bueno. Tag v10227-negocio. | [APK](https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10227-negocio/MensajesNegocio-227.apk) | 37.156.706 | `bd90ae95e62cdf10968b8be0feb54d6f803459ccfdd67f67d25eb166e48804bf` |
 | 226 | 10226 | 20 dic 2026, 18:40 | Versión de prueba para Sam, pendiente de su visto bueno. Tag v10226-negocio. | [APK](https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10226-negocio/MensajesNegocio-226.apk) | 37.152.610 | `3c0fcba0bde4f556f5e9808293fd65b6c84d25806d9756f1158a25925c478d6a` |
 | 224 | 10224 | 20 dic 2026, 18:21 | Versión de prueba para Sam, pendiente de su visto bueno. Tag v10224-negocio. | [APK](https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10224-negocio/MensajesNegocio-224.apk) | 37.148.514 | `ba41a2944d5a7d3d6eff7a3212d0bf6fbe711843012b0dd64a757951a08aee6e` |
