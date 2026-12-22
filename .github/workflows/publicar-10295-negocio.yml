@@ -1,0 +1,64 @@
+name: publicar-10295-negocio
+
+# Publica la 295 como release v10295-negocio, con el APK ya unido.
+# Une las partes de partes/, comprueba peso y sha256, crea la release, comprueba que queda como latest
+# y al final quita partes/ y este mismo flujo.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unir las partes y comprobar peso y sha256
+        run: |
+          set -euo pipefail
+          ls -l partes
+          cat $(ls partes/part-* | sort -V) > /tmp/MensajesNegocio-295.apk
+          stat -c %s /tmp/MensajesNegocio-295.apk
+          test "$(stat -c %s /tmp/MensajesNegocio-295.apk)" = "37931395"
+          echo "fce03ed69bd8c917664f9213cff2c6b7190519501194d4b6e11d158f267138b7  /tmp/MensajesNegocio-295.apk" | sha256sum -c -
+
+      - name: Crear la release v10295-negocio con el APK
+        run: |
+          set -euo pipefail
+          BODY='{"ver":"10295","nota":"295 · 21 dic 2026","apks":[{"paquete":"com.mensajes.negocio","archivo":"MensajesNegocio-295.apk","sha256":"fce03ed69bd8c917664f9213cff2c6b7190519501194d4b6e11d158f267138b7","tamano":37931395,"versionCode":10295}]}'
+          gh release create v10295-negocio "/tmp/MensajesNegocio-295.apk#MensajesNegocio-295.apk" \
+            --title "Mensajes Negocio 295" --notes "$BODY" \
+            || gh release upload v10295-negocio "/tmp/MensajesNegocio-295.apk#MensajesNegocio-295.apk" --clobber
+          sleep 8
+          gh release view v10295-negocio --json assets --jq '.assets[] | "\(.name) \(.size) \(.digest)"'
+
+      - name: Bajar el asset publicado y comparar
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/b && mkdir -p /tmp/b
+          gh release download v10295-negocio --pattern "MensajesNegocio-295.apk" --dir /tmp/b
+          sha256sum /tmp/b/MensajesNegocio-295.apk
+          sha256sum /tmp/b/MensajesNegocio-295.apk | grep -q "^fce03ed69bd8c917664f9213cff2c6b7190519501194d4b6e11d158f267138b7"
+          echo "el asset servido coincide"
+
+      - name: Comprobar que latest apunta aqui
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/releases/latest" --jq '.tag_name' | tee /tmp/latest.txt
+          grep -q "v10295-negocio" /tmp/latest.txt
+          echo "releases/latest = v10295-negocio"
+
+      - name: Limpiar partes y este flujo
+        run: |
+          set -euo pipefail
+          git rm -r -f --ignore-unmatch partes
+          git rm -f --ignore-unmatch .github/workflows/publicar-10295-negocio.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "295 publicada como v10295-negocio; partes y flujo temporal fuera" || echo "nada que limpiar"
+          git push
