@@ -55,6 +55,15 @@ for b in java javac keytool aapt2 zipalign apksigner d8 zip unzip curl sha256sum
 done
 [ -z "$falta" ] || falla "2/12 paquetes" "faltan estos comandos:$falta  (mira el detalle en ~/taller-pkg.log)"
 pasa "2/12 estan java javac keytool aapt2 zipalign apksigner d8 zip unzip curl ($(java -version 2>&1 | head -1))"
+# prueba de fuego: command -v no ve el desfase de bibliotecas; los binarios nativos si
+if ! aapt2 version >/dev/null 2>&1; then
+  printf 'AVISO: aapt2 no arranca (le faltan bibliotecas en este Termux). Pruebo un upgrade y, si sigue igual, el paso 7 lo hago con aapt.\n'
+  pkg upgrade -y </dev/null || printf 'AVISO: pkg upgrade devolvio error\n'
+  aapt2 version >/dev/null 2>&1 && pasa "2/12 despues del upgrade aapt2 ya arranca" || printf 'AVISO: aapt2 sigue sin arrancar; en el paso 7 uso aapt (el viejo)\n'
+fi
+if ! zipalign 2>&1 | grep -q 'Zip alignment'; then
+  printf 'AVISO: zipalign no arranca; el paso 9 se salta y el APK queda sin alinear (se instala igual).\n'
+fi
 
 paso "3/12 android.jar (la libreria del sistema Android que piden aapt2 y javac)"
 mkdir -p "$SDK" "$T/src" "$T/classes" "$T/dex"
@@ -119,10 +128,15 @@ d8 --min-api 21 --lib "$JAR" --output "$T/dex" "$T/classes/com/instinct/prueba/M
 existe "$T/dex/classes.dex" "6/12 d8"
 pasa "6/12 d8 genero classes.dex ($(stat -c %s "$T/dex/classes.dex") bytes)"
 
-paso "7/12 aapt2 link: empaquetar el manifiesto"
-aapt2 link -o "$T/base.apk" --manifest "$T/src/AndroidManifest.xml" -I "$JAR" --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 </dev/null 2>"$T/aapt2.log" || falla "7/12 aapt2 link" "$(tail -3 "$T/aapt2.log")"
-existe "$T/base.apk" "7/12 aapt2 link"
-pasa "7/12 aapt2 armo base.apk"
+paso "7/12 empaquetar el manifiesto (aapt2 y, si falla, aapt)"
+if aapt2 link -o "$T/base.apk" --manifest "$T/src/AndroidManifest.xml" -I "$JAR" --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 </dev/null 2>"$T/aapt2.log"; then
+  pasa "7/12 aapt2 armo base.apk"
+else
+  printf 'AVISO: aapt2 no pudo (%s); lo intento con aapt\n' "$(tail -1 "$T/aapt2.log")"
+  aapt package -f -M "$T/src/AndroidManifest.xml" -I "$JAR" -F "$T/base.apk" --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 </dev/null 2>"$T/aapt.log" || falla "7/12 empaquetar" "$(tail -3 "$T/aapt.log")"
+  pasa "7/12 aapt armo base.apk"
+fi
+existe "$T/base.apk" "7/12 empaquetar"
 
 paso "8/12 meter classes.dex dentro del apk"
 ( cd "$T/dex" && zip -q -j "$T/base.apk" classes.dex </dev/null ) || falla "8/12 meter dex" "zip fallo"
@@ -130,9 +144,13 @@ unzip -l "$T/base.apk" </dev/null | grep -q 'classes.dex' || falla "8/12 meter d
 pasa "8/12 el apk ya trae las clases"
 
 paso "9/12 zipalign"
-zipalign -f -p 4 "$T/base.apk" "$T/alineado.apk" </dev/null || falla "9/12 zipalign" "zipalign fallo"
-zipalign -c -p 4 "$T/alineado.apk" </dev/null || falla "9/12 zipalign" "el apk quedo desalineado"
-pasa "9/12 alineado"
+if zipalign -f -p 4 "$T/base.apk" "$T/alineado.apk" </dev/null 2>"$T/zipalign.log" && zipalign -c -p 4 "$T/alineado.apk" </dev/null; then
+  pasa "9/12 alineado"
+else
+  cp "$T/base.apk" "$T/alineado.apk"
+  printf 'AVISO: zipalign no sirve en este Termux (%s); sigo sin alinear\n' "$(tail -1 "$T/zipalign.log" 2>/dev/null)"
+  pasa "9/12 sin alinear (se instala igual)"
+fi
 
 paso "10/12 llave de firma"
 if [ -s "$KS" ] && [ -s "$PWF" ]; then
