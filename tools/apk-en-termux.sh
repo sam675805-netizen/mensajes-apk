@@ -1,4 +1,11 @@
 set -u
+DEBIAN_FRONTEND=noninteractive
+APT_LISTCHANGES_FRONTEND=none
+DEBCONF_NONINTERACTIVE_SEEN=true
+export DEBIAN_FRONTEND APT_LISTCHANGES_FRONTEND DEBCONF_NONINTERACTIVE_SEEN
+if [ ! -t 0 ]; then
+  printf 'AVISO: el script viene por un tubo (curl ... | bash). Todo lo que pueda preguntar leera de /dev/null, no del script.\n'
+fi
 T="$HOME/taller-apk"
 SDK="$T/sdk"
 JAR="$SDK/android.jar"
@@ -23,18 +30,18 @@ fi
 pasa "1/12 Termux detectado, arquitectura $(uname -m), libres $((LIBRE/1024)) MB"
 
 paso "2/12 paquetes: openjdk-21 aapt aapt2 apksigner d8 zip unzip curl"
-pkg update -y >"$HOME/taller-pkg.log" 2>&1 || printf 'AVISO: pkg update fallo, sigo con las listas que ya hay\n'
+pkg update -y </dev/null >"$HOME/taller-pkg.log" 2>&1 || printf 'AVISO: pkg update fallo, sigo con las listas que ya hay\n'
 # si quedaron paginas de manual sueltas de un zip/unzip viejo, dpkg se atora y no instala nada
 if [ -n "${PREFIX:-}" ]; then
   rm -f "$PREFIX"/share/man/man1/funzip.1.gz "$PREFIX"/share/man/man1/unzip.1.gz "$PREFIX"/share/man/man1/unzipsfx.1.gz "$PREFIX"/share/man/man1/zipgrep.1.gz "$PREFIX"/share/man/man1/zipinfo.1.gz "$PREFIX"/share/man/man1/zip.1.gz "$PREFIX"/share/man/man1/zipcloak.1.gz "$PREFIX"/share/man/man1/zipnote.1.gz "$PREFIX"/share/man/man1/zipsplit.1.gz
 fi
-pkg install -y openjdk-21 aapt aapt2 apksigner d8 zip unzip || printf 'AVISO: pkg install devolvio error, abajo reviso comando por comando\n'
-command -v curl >/dev/null 2>&1 || pkg install -y curl || printf 'AVISO: no se pudo instalar curl; sigo con el que haya\n'
+pkg install -y openjdk-21 aapt aapt2 apksigner d8 zip unzip </dev/null || printf 'AVISO: pkg install devolvio error, abajo reviso comando por comando\n'
+command -v curl >/dev/null 2>&1 || pkg install -y curl </dev/null || printf 'AVISO: no se pudo instalar curl; sigo con el que haya\n'
 if ! command -v javac >/dev/null 2>&1; then
   printf 'reintentando: borro las listas de apt, actualizo y vuelvo a instalar\n'
   rm -rf "${PREFIX:-/nonexistent}/var/lib/apt/lists"
-  apt-get update
-  apt-get -o Dpkg::Options::=--force-overwrite install -y openjdk-21 aapt aapt2 apksigner d8 zip unzip || printf 'AVISO: el reintento tambien devolvio error\n'
+  apt-get update </dev/null
+  apt-get -o Dpkg::Options::=--force-overwrite -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install -y openjdk-21 aapt aapt2 apksigner d8 zip unzip </dev/null || printf 'AVISO: el reintento tambien devolvio error\n'
 fi
 if [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/lib/jvm/java-21-openjdk/bin" ]; then
   case ":$PATH:" in
@@ -55,8 +62,8 @@ if [ -s "$JAR" ] && [ "$(stat -c %s "$JAR")" -gt 1000000 ]; then
   printf 'ya estaba: %s\n' "$JAR"
 else
   printf 'descargando 64 MB de dl.google.com ...\n'
-  curl -fL --retry 2 -o "$SDK/plat.zip" "$ZIPURL" || falla "3/12 android.jar" "no pude bajar $ZIPURL (revisa wifi o datos)"
-  unzip -o -j "$SDK/plat.zip" 'android-35/android.jar' -d "$SDK" >/dev/null || falla "3/12 android.jar" "el zip que bajo no traia android-35/android.jar"
+  curl -fL --retry 2 -o "$SDK/plat.zip" "$ZIPURL" </dev/null || falla "3/12 android.jar" "no pude bajar $ZIPURL (revisa wifi o datos)"
+  unzip -o -j "$SDK/plat.zip" 'android-35/android.jar' -d "$SDK" </dev/null >/dev/null || falla "3/12 android.jar" "el zip que bajo no traia android-35/android.jar"
   rm -f "$SDK/plat.zip"
 fi
 existe "$JAR" "3/12 android.jar"
@@ -103,28 +110,28 @@ existe "$T/src/Main.java" "4/12 fuentes"
 pasa "4/12 fuentes escritas"
 
 paso "5/12 javac: Main.java a Main.class"
-javac -encoding UTF-8 -source 11 -target 11 -classpath "$JAR" -d "$T/classes" "$T/src/Main.java" 2>"$T/javac.log" || falla "5/12 javac" "$(tail -3 "$T/javac.log")"
+javac -encoding UTF-8 -source 11 -target 11 -classpath "$JAR" -d "$T/classes" "$T/src/Main.java" </dev/null 2>"$T/javac.log" || falla "5/12 javac" "$(tail -3 "$T/javac.log")"
 existe "$T/classes/com/instinct/prueba/Main.class" "5/12 javac"
 pasa "5/12 javac compilo Main.class"
 
 paso "6/12 d8: Main.class a classes.dex"
-d8 --min-api 21 --lib "$JAR" --output "$T/dex" "$T/classes/com/instinct/prueba/Main.class" 2>"$T/d8.log" || falla "6/12 d8" "$(tail -3 "$T/d8.log")"
+d8 --min-api 21 --lib "$JAR" --output "$T/dex" "$T/classes/com/instinct/prueba/Main.class" </dev/null 2>"$T/d8.log" || falla "6/12 d8" "$(tail -3 "$T/d8.log")"
 existe "$T/dex/classes.dex" "6/12 d8"
 pasa "6/12 d8 genero classes.dex ($(stat -c %s "$T/dex/classes.dex") bytes)"
 
 paso "7/12 aapt2 link: empaquetar el manifiesto"
-aapt2 link -o "$T/base.apk" --manifest "$T/src/AndroidManifest.xml" -I "$JAR" --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 2>"$T/aapt2.log" || falla "7/12 aapt2 link" "$(tail -3 "$T/aapt2.log")"
+aapt2 link -o "$T/base.apk" --manifest "$T/src/AndroidManifest.xml" -I "$JAR" --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 </dev/null 2>"$T/aapt2.log" || falla "7/12 aapt2 link" "$(tail -3 "$T/aapt2.log")"
 existe "$T/base.apk" "7/12 aapt2 link"
 pasa "7/12 aapt2 armo base.apk"
 
 paso "8/12 meter classes.dex dentro del apk"
-( cd "$T/dex" && zip -q -j "$T/base.apk" classes.dex ) || falla "8/12 meter dex" "zip fallo"
-unzip -l "$T/base.apk" | grep -q 'classes.dex' || falla "8/12 meter dex" "el apk no trae classes.dex"
+( cd "$T/dex" && zip -q -j "$T/base.apk" classes.dex </dev/null ) || falla "8/12 meter dex" "zip fallo"
+unzip -l "$T/base.apk" </dev/null | grep -q 'classes.dex' || falla "8/12 meter dex" "el apk no trae classes.dex"
 pasa "8/12 el apk ya trae las clases"
 
 paso "9/12 zipalign"
-zipalign -f -p 4 "$T/base.apk" "$T/alineado.apk" || falla "9/12 zipalign" "zipalign fallo"
-zipalign -c -p 4 "$T/alineado.apk" || falla "9/12 zipalign" "el apk quedo desalineado"
+zipalign -f -p 4 "$T/base.apk" "$T/alineado.apk" </dev/null || falla "9/12 zipalign" "zipalign fallo"
+zipalign -c -p 4 "$T/alineado.apk" </dev/null || falla "9/12 zipalign" "el apk quedo desalineado"
 pasa "9/12 alineado"
 
 paso "10/12 llave de firma"
@@ -136,7 +143,7 @@ else
   PASS="$(cat "$PWF")"
   keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass "$PASS" -keypass "$PASS" \
     -alias prueba -keyalg RSA -keysize 2048 -validity 10950 \
-    -dname "CN=Prueba Taller,O=Instinct,C=MX" 2>"$T/keytool.log" || falla "10/12 llave" "$(tail -3 "$T/keytool.log")"
+    -dname "CN=Prueba Taller,O=Instinct,C=MX" </dev/null 2>"$T/keytool.log" || falla "10/12 llave" "$(tail -3 "$T/keytool.log")"
 fi
 existe "$KS" "10/12 llave"
 PASS="$(cat "$PWF")"
@@ -144,12 +151,12 @@ pasa "10/12 llave en $KS (no borres ese archivo ni el .pass: sin ellos la app no
 
 paso "11/12 apksigner sign"
 apksigner sign --ks "$KS" --ks-key-alias prueba --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
-  --out "$T/firmado.apk" "$T/alineado.apk" 2>"$T/sign.log" || falla "11/12 apksigner sign" "$(tail -3 "$T/sign.log")"
+  --out "$T/firmado.apk" "$T/alineado.apk" </dev/null 2>"$T/sign.log" || falla "11/12 apksigner sign" "$(tail -3 "$T/sign.log")"
 existe "$T/firmado.apk" "11/12 apksigner sign"
 pasa "11/12 firmado"
 
 paso "12/12 verificacion"
-apksigner verify --verbose "$T/firmado.apk" >"$T/verify.log" 2>&1 || falla "12/12 verificacion" "$(tail -3 "$T/verify.log")"
+apksigner verify --verbose "$T/firmado.apk" </dev/null >"$T/verify.log" 2>&1 || falla "12/12 verificacion" "$(tail -3 "$T/verify.log")"
 grep -q '^Verifies' "$T/verify.log" || falla "12/12 verificacion" "apksigner no dijo Verifies"
 grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$T/verify.log" || falla "12/12 verificacion" "el apk no quedo firmado con el esquema v2"
 TAM="$(stat -c %s "$T/firmado.apk")"
