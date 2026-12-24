@@ -1,0 +1,40 @@
+{
+ "app": "Mensajes Negocio",
+ "paquete": "com.mensajes.negocio",
+ "version": "302",
+ "version_code": 10302,
+ "bytes": 48294575,
+ "sha256": "c2f683f1f7f871fe4b16481efe27ee7b4bb153a8088ebd14891ff507b0e2f2cf",
+ "doctor": {
+  "veredicto": "PASA",
+  "pasan": 36,
+  "fallan": 0,
+  "sin_probar": 0,
+  "notas": 33
+ },
+ "bateria": {
+  "pruebas": 215,
+  "fallos": 0
+ },
+ "catalogo_bytes": 154480,
+ "libro_bytes": 27434,
+ "libro_sha256": "9898dca3",
+ "capturas": [
+  "apksim-302c-chats.png",
+  "apksim-302c-escrito.png",
+  "apksim-302b-enviado.png"
+ ],
+ "fecha": "2026-12-24",
+ "certificado": {
+  "sha256": "44:EE:A0:23:EE:21:12:B6:EA:1B:D0:2F:6D:FC:93:5C:A1:4A:1D:FE:A7:6C:85:35:B6:B0:0D:2C:2C:C2:74:A9",
+  "sha1": "C8:5E:95:34:75:26:E8:69:D3:D1:50:12:CB:33:EE:2F:22:8A:A8:81",
+  "sujeto": "CN=Mensajes, O=Sam, L=Salina Cruz, C=MX",
+  "valido_desde": "2026-12-16",
+  "valido_hasta": "2054-05-03",
+  "fuente": "META-INF/MENSAJES.RSA del propio APK"
+ },
+ "enlace": "https://github.com/sam675805-netizen/mensajes-apk/releases/download/v10302-negocio/MensajesNegocio-302.apk",
+ "etiqueta": "v10302-negocio",
+ "activo": "MensajesNegocio-302.apk",
+ "repositorio": "sam675805-netizen/mensajes-apk"
+}
